@@ -116,7 +116,6 @@ class AppLocalizations {
       'note': 'Note',
       'manage_notes': 'Manage Notes',
       'latest': 'Latest',
-      'popular': 'Popular',
       'empty_notes': 'No notes yet. Tap + to add one.',
       'enter_quick_note': 'Enter note...',
 
@@ -337,7 +336,6 @@ If you have any questions about this privacy policy, please contact the develope
       'note': 'โน้ต',
       'manage_notes': 'จัดการโน้ต',
       'latest': 'ล่าสุด',
-      'popular': 'ยอดนิยม',
       'empty_notes': 'ยังไม่มีโน้ต แตะ + เพื่อเพิ่ม',
       'enter_quick_note': 'ใส่โน้ต...',
 
@@ -557,7 +555,6 @@ If you have any questions about this privacy policy, please contact the develope
       'note': '备注',
       'manage_notes': '管理笔记',
       'latest': '最近',
-      'popular': '常用',
       'empty_notes': '暂无笔记，点击 + 添加',
       'enter_quick_note': '输入备注...',
 
@@ -782,7 +779,6 @@ If you have any questions about this privacy policy, please contact the develope
   String get note => translate('note');
   String get manageNotes => translate('manage_notes');
   String get latest => translate('latest');
-  String get popular => translate('popular');
   String get emptyNotes => translate('empty_notes');
   String get enterQuickNote => translate('enter_quick_note');
 

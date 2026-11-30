@@ -199,7 +199,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
               ),
               child: TextFormField(
                 style: TextStyle(fontSize: 12.sp, height: 2.5),
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.text,
                 decoration: InputDecoration(
                   labelText: loc.addCategory,
                   floatingLabelBehavior: FloatingLabelBehavior.never,

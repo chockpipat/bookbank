@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:bookbank/core/theme/app_theme.dart';
 import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:bookbank/data/db_helper.dart';
 
 class TransferPopup extends StatefulWidget {
   final String sourceGroupId;
@@ -39,6 +41,7 @@ class _TransferPopupState extends State<TransferPopup>
   final TextEditingController _amountController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   String? _errorText;
+  double? _latestAmount;
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
 
@@ -56,8 +59,34 @@ class _TransferPopupState extends State<TransferPopup>
     );
 
     _animController.forward();
+    _loadLatestAmount();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.requestFocus();
+    });
+  }
+
+  Future<void> _loadLatestAmount() async {
+    try {
+      final transactions = await DatabaseHelper.instance.getAllData();
+      if (!mounted || transactions.isEmpty) return;
+      setState(() {
+        _latestAmount = transactions.first.amount.toDouble();
+      });
+    } catch (_) {}
+  }
+
+  String _formatAmount(double amount) {
+    if (amount == amount.truncateToDouble()) {
+      return amount.toStringAsFixed(0);
+    }
+    return amount.toStringAsFixed(2);
+  }
+
+  void _applyAmount(double amount) {
+    final text = _formatAmount(amount);
+    setState(() {
+      _amountController.text = text;
+      _errorText = null;
     });
   }
 
@@ -211,7 +240,7 @@ class _TransferPopupState extends State<TransferPopup>
                 decoration: InputDecoration(
                   hintText: '0.00',
                   hintStyle: TextStyle(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.5),
+                    color: theme.colorScheme.outline,
                     fontSize: AppSize.sm.sp,
                   ),
                   prefixText: locProvider.currencySymbol,
@@ -249,7 +278,54 @@ class _TransferPopupState extends State<TransferPopup>
                 },
                 onSubmitted: (_) => _validate(),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 12.h),
+
+              // ────────── Quick Amount Buttons ──────────
+              Row(
+                children: [
+                  // Latest Transaction Button
+                  if (_latestAmount != null)
+                    FilledButton.icon(
+                      onPressed: () => _applyAmount(_latestAmount!),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.outline.withValues(
+                          alpha: 0.15,
+                        ),
+                        foregroundColor: theme.colorScheme.onSurface,
+                        side: BorderSide(color: theme.colorScheme.outline),
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: Icon(LucideIcons.rotateCcwClock, size: 16.w),
+                      label: Text(
+                        '${loc.latest} : ฿ ${_formatAmount(_latestAmount!)}',
+                        style: TextStyle(fontSize: 12.sp),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  SizedBox(width: 8.w),
+
+                  // All Amount Button (100%)
+                  FilledButton.icon(
+                    onPressed: () => _applyAmount(widget.sourceGroupAmount),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.outline.withValues(
+                        alpha: 0.15,
+                      ),
+                      foregroundColor: theme.colorScheme.onSurface,
+                      side: BorderSide(color: theme.colorScheme.outline),
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: Icon(LucideIcons.wallet, size: 16.w),
+                    label: Text(
+                      '${loc.all} : 100%',
+                      style: TextStyle(fontSize: 12.sp),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 28.h),
 
               // ────────── Transfer Button ──────────
               SizedBox(
@@ -349,4 +425,3 @@ class _GroupChip extends StatelessWidget {
     );
   }
 }
-

@@ -129,7 +129,7 @@ class _TransactionAmountState extends State<TransactionAmount> {
                       locProvider.currencySymbol,
                       style: TextStyle(
                         fontSize: 16.sp,
-                        color: theme.colorScheme.onSurface
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -154,41 +154,18 @@ class _TransactionAmountState extends State<TransactionAmount> {
               children: [
                 // Latest Transaction Button
                 if (_latestAmount != null)
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => _applyAmount(_latestAmount!),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.surface,
-                        foregroundColor: theme.colorScheme.onSurface,
-                        side: BorderSide(color: theme.colorScheme.surface),
-                      ),
-                      icon: Icon(LucideIcons.rotateCcwClock, size: 16.w),
-                      label: Text(
-                        '${loc.latest} : ฿ ${_formatAmount(_latestAmount!)}',
-                        style: TextStyle(fontSize: 12.sp),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  FilledButton.icon(
+                    onPressed: () => _applyAmount(_latestAmount!),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.surface,
+                      foregroundColor: theme.colorScheme.onSurface,
+                      side: BorderSide(color: theme.colorScheme.surface),
                     ),
-                  ),
-                if (_latestAmount != null && _popularAmount != null)
-                  SizedBox(width: 12.w),
-
-                // Popular Amount Button
-                if (_popularAmount != null)
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => _applyAmount(_popularAmount!),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.surface,
-                        foregroundColor: theme.colorScheme.onSurface,
-                        side: BorderSide(color: theme.colorScheme.surface),
-                      ),
-                      icon: Icon(LucideIcons.star, size: 16.w),
-                      label: Text(
-                        '${loc.popular} : ฿ ${_formatAmount(_popularAmount!)}',
-                        style: TextStyle(fontSize: 12.sp),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    icon: Icon(LucideIcons.rotateCcwClock, size: 16.w),
+                    label: Text(
+                      '${loc.latest} : ฿ ${_formatAmount(_latestAmount!)}',
+                      style: TextStyle(fontSize: 12.sp),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
               ],
