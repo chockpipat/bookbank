@@ -145,6 +145,35 @@ class AppLocalizations {
       'notifications_from_logs': 'Record notification',
       'off': 'Off',
 
+      // Slip scan
+      'scan_images': 'Scan slips',
+      'scan_images_info':
+          'BookBank checks new photos for bank slips, reads the amount and date, then asks you to confirm before saving.',
+      'scan_now': 'Scan now',
+      'scanning_in_progress': 'Scanning…',
+      'scan_finished': 'Scan finished',
+      'show_all': 'Show all',
+      'scan_auto_detect': 'Auto scan new photos',
+      'scan_permission_required':
+          'Photo access is needed to find new bank slip images.',
+      'grant_permission': 'Grant access',
+      'scan_unsupported': 'Slip scanning is available on Android only.',
+      'no_scans_found': 'No scanned slips yet.',
+      'review_slip': 'Review slip',
+      'dismiss_scan': 'Dismiss',
+      'scan_dismissed': 'Slip dismissed',
+      'undo': 'Undo',
+      'status_confirmed': 'Saved',
+      'status_review': 'Needs review',
+      'status_failed': 'Scan failed',
+      'status_not_slip': 'Not a slip',
+      'direction': 'Direction',
+      'confidence': 'Confidence',
+      'bank_detected': 'Bank',
+      'use_as_template': 'Use as template',
+      'template_set': 'Template slip saved',
+      'template_cleared': 'Template cleared',
+
       // Group settings
       'icon': 'Icon',
       'color': 'Color',
@@ -365,6 +394,35 @@ If you have any questions about this privacy policy, please contact the develope
       'notifications_from_logs': 'แจ้งเตือนจากบันทึก',
       'off': 'ปิด',
 
+      // Slip scan
+      'scan_images': 'สแกนสลิป',
+      'scan_images_info':
+          'BookBank จะตรวจหารูปสลิปธนาคารใหม่ อ่านจำนวนเงินและวันที่ แล้วให้คุณยืนยันก่อนบันทึก',
+      'scan_now': 'สแกนตอนนี้',
+      'scanning_in_progress': 'กำลังสแกน…',
+      'scan_finished': 'สแกนเสร็จแล้ว',
+      'show_all': 'แสดงทั้งหมด',
+      'scan_auto_detect': 'สแกนอัตโนมัติเมื่อมีรูปใหม่',
+      'scan_permission_required':
+          'ต้องการสิทธิ์เข้าถึงรูปภาพเพื่อค้นหารูปสลิปธนาคารใหม่',
+      'grant_permission': 'ให้สิทธิ์เข้าถึง',
+      'scan_unsupported': 'ฟีเจอร์สแกนสลิปใช้ได้เฉพาะ Android',
+      'no_scans_found': 'ยังไม่มีสลิปที่สแกน',
+      'review_slip': 'ตรวจสอบสลิป',
+      'dismiss_scan': 'ไม่ใช่รายการ',
+      'scan_dismissed': 'ปิดรายการสลิปแล้ว',
+      'undo': 'ย้อนกลับ',
+      'status_confirmed': 'บันทึกแล้ว',
+      'status_review': 'ต้องตรวจสอบ',
+      'status_failed': 'สแกนไม่สำเร็จ',
+      'status_not_slip': 'ไม่ใช่สลิป',
+      'direction': 'ทิศทาง',
+      'confidence': 'ความมั่นใจ',
+      'bank_detected': 'ธนาคาร',
+      'use_as_template': 'ใช้เป็นต้นแบบ',
+      'template_set': 'บันทึกต้นแบบสลิปแล้ว',
+      'template_cleared': 'ล้างต้นแบบแล้ว',
+
       // Group settings
       'icon': 'ไอคอน',
       'color': 'สี',
@@ -583,6 +641,33 @@ If you have any questions about this privacy policy, please contact the develope
       'bank_transaction_notifications': '银行交易通知',
       'notifications_from_logs': '记录通知',
       'off': '关闭',
+
+      // Slip scan
+      'scan_images': '扫描小票',
+      'scan_images_info': 'BookBank 会检查新照片中的银行小票，读取金额和日期，并在保存前请求确认。',
+      'scan_now': '立即扫描',
+      'scanning_in_progress': '正在扫描…',
+      'scan_finished': '扫描完成',
+      'show_all': '显示全部',
+      'scan_auto_detect': '自动扫描新照片',
+      'scan_permission_required': '需要照片访问权限才能查找新的银行小票图片。',
+      'grant_permission': '授予访问权限',
+      'scan_unsupported': '小票扫描仅支持 Android。',
+      'no_scans_found': '尚未扫描到小票。',
+      'review_slip': '检查小票',
+      'dismiss_scan': '忽略',
+      'scan_dismissed': '已忽略小票',
+      'undo': '撤销',
+      'status_confirmed': '已保存',
+      'status_review': '需要检查',
+      'status_failed': '扫描失败',
+      'status_not_slip': '不是小票',
+      'direction': '方向',
+      'confidence': '置信度',
+      'bank_detected': '银行',
+      'use_as_template': '用作模板',
+      'template_set': '已保存模板小票',
+      'template_cleared': '已清除模板',
 
       // Group settings
       'icon': '图标',
@@ -808,6 +893,33 @@ If you have any questions about this privacy policy, please contact the develope
       translate('bank_transaction_notifications');
   String get notificationsFromLogs => translate('notifications_from_logs');
   String get off => translate('off');
+
+  // Slip scan
+  String get scanImages => translate('scan_images');
+  String get scanImagesInfo => translate('scan_images_info');
+  String get scanNow => translate('scan_now');
+  String get scanningInProgress => translate('scanning_in_progress');
+  String get scanFinished => translate('scan_finished');
+  String get showAll => translate('show_all');
+  String get scanAutoDetect => translate('scan_auto_detect');
+  String get scanPermissionRequired => translate('scan_permission_required');
+  String get grantPermission => translate('grant_permission');
+  String get scanUnsupported => translate('scan_unsupported');
+  String get noScansFound => translate('no_scans_found');
+  String get reviewSlip => translate('review_slip');
+  String get dismissScan => translate('dismiss_scan');
+  String get scanDismissed => translate('scan_dismissed');
+  String get undo => translate('undo');
+  String get statusConfirmed => translate('status_confirmed');
+  String get statusReview => translate('status_review');
+  String get statusFailed => translate('status_failed');
+  String get statusNotSlip => translate('status_not_slip');
+  String get direction => translate('direction');
+  String get confidence => translate('confidence');
+  String get bankDetected => translate('bank_detected');
+  String get useAsTemplate => translate('use_as_template');
+  String get templateSet => translate('template_set');
+  String get templateCleared => translate('template_cleared');
 
   // Group settings
   String get icon => translate('icon');

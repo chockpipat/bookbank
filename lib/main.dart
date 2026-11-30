@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart' as material_ui;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:bookbank/features/onboarding/providers/onboarding_provider.dart';
+import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Theme & Localization ──────────
 import 'package:bookbank/core/theme/app_theme.dart';
@@ -49,6 +50,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => NoteProvider()),
             ChangeNotifierProvider(create: (_) => LocalizationProvider()),
             ChangeNotifierProvider(create: (_) => OnboardingProvider()),
+            ChangeNotifierProvider(create: (_) => SlipScanProvider()),
           ],
 
           // ────────── Theme Provider ──────────

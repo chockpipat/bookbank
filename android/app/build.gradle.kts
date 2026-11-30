@@ -34,6 +34,10 @@ android {
     }
 }
 
+dependencies {
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

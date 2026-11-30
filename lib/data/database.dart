@@ -1,4 +1,3 @@
-
 // ────────── MyData ──────────
 class MyData {
   MyData({
@@ -9,6 +8,9 @@ class MyData {
     required this.moneyGroup,
     this.date,
     this.title,
+    this.source,
+    this.slipScanId,
+    this.occurredAt,
   });
 
   int? id;
@@ -18,6 +20,9 @@ class MyData {
   String moneyGroup;
   String? date;
   String? title;
+  String? source;
+  int? slipScanId;
+  String? occurredAt;
 
   Map<String, dynamic> toMap() {
     return {
@@ -28,6 +33,9 @@ class MyData {
       'moneyGroup': moneyGroup,
       'date': date,
       'title': title,
+      'source': source,
+      'slipScanId': slipScanId,
+      'occurredAt': occurredAt,
     };
   }
 
@@ -40,6 +48,9 @@ class MyData {
       moneyGroup: (map['moneyGroup'] as String?) ?? '',
       date: map['date'] as String?,
       title: map['title'] as String?,
+      source: map['source'] as String?,
+      slipScanId: map['slipScanId'] as int?,
+      occurredAt: map['occurredAt'] as String?,
     );
   }
 }
@@ -175,3 +186,127 @@ class NoteModel {
   }
 }
 
+// ────────── SlipScan ──────────
+class SlipScan {
+  SlipScan({
+    this.id,
+    required this.mediaStoreId,
+    required this.contentUri,
+    required this.fingerprint,
+    this.generationAdded,
+    this.status = 'pending',
+    this.amount,
+    this.direction,
+    this.dateTime,
+    this.bank,
+    this.confidence = 0,
+    this.ocrText,
+    this.imagePath,
+    this.transactionId,
+    this.error,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  int? id;
+  String mediaStoreId;
+  String contentUri;
+  String fingerprint;
+  int? generationAdded;
+  String status;
+  num? amount;
+  String? direction;
+  String? dateTime;
+  String? bank;
+  double confidence;
+  String? ocrText;
+  String? imagePath;
+  int? transactionId;
+  String? error;
+  String? createdAt;
+  String? updatedAt;
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'mediaStoreId': mediaStoreId,
+      'contentUri': contentUri,
+      'fingerprint': fingerprint,
+      'generationAdded': generationAdded,
+      'status': status,
+      'amount': amount,
+      'direction': direction,
+      'dateTime': dateTime,
+      'bank': bank,
+      'confidence': confidence,
+      'ocrText': ocrText,
+      'imagePath': imagePath,
+      'transactionId': transactionId,
+      'error': error,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
+    };
+  }
+
+  factory SlipScan.fromMap(Map<String, dynamic> map) {
+    return SlipScan(
+      id: map['id'] as int?,
+      mediaStoreId: (map['mediaStoreId'] as String?) ?? '',
+      contentUri: (map['contentUri'] as String?) ?? '',
+      fingerprint: (map['fingerprint'] as String?) ?? '',
+      generationAdded: map['generationAdded'] as int?,
+      status: (map['status'] as String?) ?? 'pending',
+      amount: map['amount'] as num?,
+      direction: map['direction'] as String?,
+      dateTime: map['dateTime'] as String?,
+      bank: map['bank'] as String?,
+      confidence: (map['confidence'] as num?)?.toDouble() ?? 0,
+      ocrText: map['ocrText'] as String?,
+      imagePath: map['imagePath'] as String?,
+      transactionId: map['transactionId'] as int?,
+      error: map['error'] as String?,
+      createdAt: map['createdAt'] as String?,
+      updatedAt: map['updatedAt'] as String?,
+    );
+  }
+
+  SlipScan copyWith({
+    int? id,
+    String? mediaStoreId,
+    String? contentUri,
+    String? fingerprint,
+    int? generationAdded,
+    String? status,
+    num? amount,
+    String? direction,
+    String? dateTime,
+    String? bank,
+    double? confidence,
+    String? ocrText,
+    String? imagePath,
+    int? transactionId,
+    String? error,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return SlipScan(
+      id: id ?? this.id,
+      mediaStoreId: mediaStoreId ?? this.mediaStoreId,
+      contentUri: contentUri ?? this.contentUri,
+      fingerprint: fingerprint ?? this.fingerprint,
+      generationAdded: generationAdded ?? this.generationAdded,
+      status: status ?? this.status,
+      amount: amount ?? this.amount,
+      direction: direction ?? this.direction,
+      dateTime: dateTime ?? this.dateTime,
+      bank: bank ?? this.bank,
+      confidence: confidence ?? this.confidence,
+      ocrText: ocrText ?? this.ocrText,
+      imagePath: imagePath ?? this.imagePath,
+      transactionId: transactionId ?? this.transactionId,
+      error: error ?? this.error,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}

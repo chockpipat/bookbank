@@ -12,6 +12,8 @@ import 'package:bookbank/features/setting/widgets/editGroup/editGroup_sgreen.dar
 import 'package:bookbank/features/setting/widgets/manage_notes_screen.dart';
 import 'package:bookbank/features/setting/widgets/currency_setting_screen.dart';
 import 'package:bookbank/features/setting/widgets/language_setting_screen.dart';
+import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+import 'package:bookbank/features/transaction/transaction_scan/scan_screen.dart';
 
 // ────────── Theme & Localization ──────────
 import 'package:bookbank/core/localization/localization_provider.dart';
@@ -379,24 +381,35 @@ class _SettingScreenState extends State<SettingScreen> {
                     ).build(context),
 
                     SettingMenuItem(
-                      title: loc.bankTransactionNotifications,
+                      title: loc.scanAutoDetect,
                       icon: LucideIcons.scanEye,
-                      switchValue: context.watch<ThemeProvider>().isDarkMode,
-                      onSwitchChanged: (_) =>
-                          context.read<ThemeProvider>().toggleTheme(),
+                      switchValue: context.watch<SlipScanProvider>().enabled,
+                      onSwitchChanged: (value) =>
+                          context.read<SlipScanProvider>().setEnabled(value),
                     ).build(context),
 
                     SettingMenuItem(
                       title: loc.scanNotification,
                       icon: LucideIcons.bell,
-                      switchValue: context.watch<ThemeProvider>().isDarkMode,
-                      onSwitchChanged: (_) =>
-                          context.read<ThemeProvider>().toggleTheme(),
+                      switchValue: context
+                          .watch<SlipScanProvider>()
+                          .notifyOnScan,
+                      onSwitchChanged: (value) => context
+                          .read<SlipScanProvider>()
+                          .setNotifyOnScan(value),
                     ).build(context),
 
                     SettingMenuItem(
                       title: loc.scanSettingsTitle,
                       icon: LucideIcons.scan,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const TransactionScan(),
+                          ),
+                        );
+                      },
                     ).build(context),
 
                     SettingMenuItem(

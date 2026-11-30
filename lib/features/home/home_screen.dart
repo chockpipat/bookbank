@@ -20,6 +20,7 @@ import 'package:bookbank/features/setting/widgets/editGroup/editGroup_sgreen.dar
 import 'package:bookbank/features/transaction/transaction_screen.dart';
 import 'package:bookbank/Widgets/hasError.dart';
 import 'package:bookbank/features/transaction/transaction_scan/scan_screen.dart';
+import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Database ──────────
 import 'package:bookbank/data/database.dart';
@@ -77,6 +78,8 @@ class _HomeScreenState extends State<HomeScreen> {
   double _monthlyIncome = 0;
   double _monthlyExpense = 0;
   List<FlSpot> _spots = [];
+  SlipScanProvider? _slipScanProvider;
+  int _confirmedSlipCount = 0;
 
   // Icons
   final List<IconData> _availableIcons = [
@@ -148,7 +151,30 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _slipScanProvider = context.read<SlipScanProvider>()
+      ..addListener(_handleSlipScanChanged);
+    _confirmedSlipCount = _countConfirmedScans(_slipScanProvider!);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _slipScanProvider?.removeListener(_handleSlipScanChanged);
+    super.dispose();
+  }
+
+  int _countConfirmedScans(SlipScanProvider provider) {
+    return provider.scans.where((scan) => scan.status == 'confirmed').length;
+  }
+
+  void _handleSlipScanChanged() {
+    final provider = _slipScanProvider;
+    if (provider == null) return;
+    final count = _countConfirmedScans(provider);
+    if (count != _confirmedSlipCount) {
+      _confirmedSlipCount = count;
+      _loadData();
+    }
   }
 
   // ────────── Load data from database ──────────

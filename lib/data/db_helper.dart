@@ -29,7 +29,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 7,
+      version: 8,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -47,7 +47,10 @@ class DatabaseHelper {
         moneyType TEXT NOT NULL,
         moneyGroup TEXT NOT NULL,
         date TEXT,
-        title TEXT
+        title TEXT,
+        source TEXT,
+        slipScanId INTEGER,
+        occurredAt TEXT
       )
     ''');
     await db.execute('''
@@ -77,6 +80,27 @@ class DatabaseHelper {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         note TEXT NOT NULL,
         sortOrder INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE slip_scans(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        mediaStoreId TEXT NOT NULL,
+        contentUri TEXT NOT NULL,
+        fingerprint TEXT NOT NULL UNIQUE,
+        generationAdded INTEGER,
+        status TEXT NOT NULL DEFAULT 'pending',
+        amount REAL,
+        direction TEXT,
+        dateTime TEXT,
+        bank TEXT,
+        confidence REAL NOT NULL DEFAULT 0,
+        ocrText TEXT,
+        imagePath TEXT,
+        transactionId INTEGER,
+        error TEXT,
+        createdAt TEXT,
+        updatedAt TEXT
       )
     ''');
   }
@@ -128,6 +152,34 @@ class DatabaseHelper {
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           note TEXT NOT NULL,
           sortOrder INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+    }
+    if (oldVersion < 8) {
+      await db.execute('ALTER TABLE transactions ADD COLUMN source TEXT');
+      await db.execute(
+        'ALTER TABLE transactions ADD COLUMN slipScanId INTEGER',
+      );
+      await db.execute('ALTER TABLE transactions ADD COLUMN occurredAt TEXT');
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS slip_scans(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          mediaStoreId TEXT NOT NULL,
+          contentUri TEXT NOT NULL,
+          fingerprint TEXT NOT NULL UNIQUE,
+          generationAdded INTEGER,
+          status TEXT NOT NULL DEFAULT 'pending',
+          amount REAL,
+          direction TEXT,
+          dateTime TEXT,
+          bank TEXT,
+          confidence REAL NOT NULL DEFAULT 0,
+          ocrText TEXT,
+          imagePath TEXT,
+          transactionId INTEGER,
+          error TEXT,
+          createdAt TEXT,
+          updatedAt TEXT
         )
       ''');
     }
@@ -329,5 +381,61 @@ class DatabaseHelper {
       whereArgs: [id],
     );
   }
-}
 
+  // ────────── Slip Scan Operations ──────────
+
+  Future<SlipScan?> getSlipScanByFingerprint(String fingerprint) async {
+    final db = await database;
+    final maps = await db.query(
+      'slip_scans',
+      where: 'fingerprint = ?',
+      whereArgs: [fingerprint],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return SlipScan.fromMap(maps.first);
+  }
+
+  Future<SlipScan?> getSlipScanById(int id) async {
+    final db = await database;
+    final maps = await db.query(
+      'slip_scans',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return SlipScan.fromMap(maps.first);
+  }
+
+  Future<List<SlipScan>> getSlipScans({String? status}) async {
+    final db = await database;
+    final maps = await db.query(
+      'slip_scans',
+      where: status == null ? null : 'status = ?',
+      whereArgs: status == null ? null : [status],
+      orderBy: 'id DESC',
+    );
+    return maps.map((map) => SlipScan.fromMap(map)).toList();
+  }
+
+  Future<int> insertSlipScan(SlipScan scan) async {
+    final db = await database;
+    return await db.insert(
+      'slip_scans',
+      scan.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<int> updateSlipScan(SlipScan scan) async {
+    final db = await database;
+    if (scan.id == null) return 0;
+    return await db.update(
+      'slip_scans',
+      scan.toMap(),
+      where: 'id = ?',
+      whereArgs: [scan.id],
+    );
+  }
+}

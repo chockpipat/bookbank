@@ -190,8 +190,17 @@ class FinancialCalculations {
   // ────────── Unallocated Amount ──────────
   double unallocatedAmount() {
     double base = transactions
-        .where((e) => e.moneyGroup.isEmpty && e.moneyType == 'income')
-        .fold(0.0, (sum, e) => sum + e.amount.toDouble());
+        .where(
+          (e) =>
+              e.moneyGroup.isEmpty &&
+              (e.moneyType == 'income' || e.moneyType == 'expense'),
+        )
+        .fold(
+          0.0,
+          (sum, e) =>
+              sum +
+              (e.moneyType == 'income' ? e.amount : -e.amount).toDouble(),
+        );
 
     // transfer out CashBox → down
     double transferOut = transactions
