@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/features/notebook/providers/note_provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/features/notebook/providers/note_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 class NoteSearchBar extends StatefulWidget {
   const NoteSearchBar({super.key});

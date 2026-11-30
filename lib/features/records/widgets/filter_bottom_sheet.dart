@@ -5,13 +5,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Database ──────────
-import 'package:bookbank/data/database.dart';
+import 'package:tangrao/data/database.dart';
 
 // ────────── Records Utils ──────────
-import 'package:bookbank/features/records/utils/record_filter.dart';
+import 'package:tangrao/features/records/utils/record_filter.dart';
 
 /// Shows the record filter bottom sheet.
 /// [onChanged] is called immediately whenever a filter option is selected.

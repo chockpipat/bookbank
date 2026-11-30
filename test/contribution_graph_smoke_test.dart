@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/features/dashboard/widgets/contribution_graph.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/features/dashboard/widgets/contribution_graph.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

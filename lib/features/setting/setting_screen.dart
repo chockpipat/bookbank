@@ -3,23 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:bookbank/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
-import 'package:bookbank/features/setting/widgets/privacy_policy_dialog.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/setting/widgets/privacy_policy_dialog.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/features/setting/widgets/about_sgreen.dart';
-import 'package:bookbank/features/setting/widgets/editGroup/editGroup_sgreen.dart';
-import 'package:bookbank/features/setting/widgets/manage_notes_screen.dart';
-import 'package:bookbank/features/setting/widgets/currency_setting_screen.dart';
-import 'package:bookbank/features/setting/widgets/language_setting_screen.dart';
-import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
-import 'package:bookbank/features/transaction/transaction_scan/scan_screen.dart';
+import 'package:tangrao/features/setting/widgets/about_sgreen.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
+import 'package:tangrao/features/setting/widgets/manage_notes_screen.dart';
+import 'package:tangrao/features/setting/widgets/currency_setting_screen.dart';
+import 'package:tangrao/features/setting/widgets/language_setting_screen.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
 
-import 'package:bookbank/data/db_helper.dart';
+import 'package:tangrao/data/db_helper.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});

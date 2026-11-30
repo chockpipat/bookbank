@@ -530,8 +530,8 @@ class SlipScanBridge(
     }
 
     private companion object {
-        const val METHOD_CHANNEL = "bookbank/slip_scan"
-        const val EVENT_CHANNEL = "bookbank/slip_scan/events"
+        const val METHOD_CHANNEL = "Tangrao/slip_scan"
+        const val EVENT_CHANNEL = "Tangrao/slip_scan/events"
         const val PREFS_NAME = "slip_scan_prefs"
         const val REQUEST_PERMISSION = 4101
         const val DEFAULT_SCAN_LIMIT = 20

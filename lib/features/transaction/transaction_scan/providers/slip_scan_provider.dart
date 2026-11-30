@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
-import 'package:bookbank/features/transaction/transaction_scan/services/slip_scan_service.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/features/transaction/transaction_scan/services/slip_scan_service.dart';
 
 class SlipScanProvider extends ChangeNotifier {
   SlipScanProvider({SlipScanService? service})

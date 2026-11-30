@@ -4,8 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'privacy_policy_dialog.dart';
 
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 class AboutSgreen extends StatelessWidget {
   const AboutSgreen({super.key});

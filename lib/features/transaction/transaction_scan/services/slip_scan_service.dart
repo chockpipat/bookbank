@@ -5,10 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tesseract_ocr/ocr_engine_config.dart';
 import 'package:tesseract_ocr/tesseract_ocr.dart';
 
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
-import 'package:bookbank/features/transaction/transaction_scan/utils/slip_parser.dart';
-import 'package:bookbank/features/transaction/transaction_scan/utils/slip_similarity.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/features/transaction/transaction_scan/utils/slip_parser.dart';
+import 'package:tangrao/features/transaction/transaction_scan/utils/slip_similarity.dart';
 
 class SlipScanBatchResult {
   const SlipScanBatchResult({
@@ -27,10 +27,10 @@ class SlipScanService {
     : _parser = parser ?? const SlipParser();
 
   static const MethodChannel _methodChannel = MethodChannel(
-    'bookbank/slip_scan',
+    'Tangrao/slip_scan',
   );
   static const EventChannel eventChannel = EventChannel(
-    'bookbank/slip_scan/events',
+    'Tangrao/slip_scan/events',
   );
 
   final SlipParser _parser;

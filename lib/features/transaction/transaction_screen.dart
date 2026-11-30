@@ -7,19 +7,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Local Imports ──────────
-import 'package:bookbank/Widgets/select_date_time.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
-import 'package:bookbank/utils/calculations.dart';
+import 'package:tangrao/Widgets/select_date_time.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/utils/calculations.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/features/transaction/transaction_in_out/transaction_amount.dart';
-import 'package:bookbank/features/transaction/transaction_in_out/transaction_note.dart';
-import 'package:bookbank/features/transaction/transaction_in_out/transaction_wallwt.dart';
-import 'package:bookbank/features/transaction/transaction_in_out/transaction_category.dart';
-import 'package:bookbank/Widgets/hasError.dart';
+import 'package:tangrao/features/transaction/transaction_in_out/transaction_amount.dart';
+import 'package:tangrao/features/transaction/transaction_in_out/transaction_note.dart';
+import 'package:tangrao/features/transaction/transaction_in_out/transaction_wallwt.dart';
+import 'package:tangrao/features/transaction/transaction_in_out/transaction_category.dart';
+import 'package:tangrao/Widgets/hasError.dart';
 
 class TransactionScreen extends StatefulWidget {
   final String title;

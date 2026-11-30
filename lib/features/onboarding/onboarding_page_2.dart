@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/localization/app_localizations.dart';
-import 'package:bookbank/features/onboarding/providers/onboarding_provider.dart';
-import 'package:bookbank/Widgets/navigation_bar.dart';
-import 'package:bookbank/features/setting/widgets/privacy_policy_dialog.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
+import 'package:tangrao/features/onboarding/providers/onboarding_provider.dart';
+import 'package:tangrao/Widgets/navigation_bar.dart';
+import 'package:tangrao/features/setting/widgets/privacy_policy_dialog.dart';
 
 class OnboardingPage2 extends StatefulWidget {
   const OnboardingPage2({super.key});
@@ -145,7 +145,7 @@ class _OnboardingPage2State extends State<OnboardingPage2>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'BookBank',
+                        'Tangrao',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 22.sp,

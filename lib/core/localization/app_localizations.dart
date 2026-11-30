@@ -148,7 +148,7 @@ class AppLocalizations {
       // Slip scan
       'scan_images': 'Scan slips',
       'scan_images_info':
-          'BookBank checks new photos for bank slips, reads the amount and date, then asks you to confirm before saving.',
+          'Tangrao checks new photos for bank slips, reads the amount and date, then asks you to confirm before saving.',
       'scan_now': 'Scan now',
       'scanning_in_progress': 'Scanning…',
       'scan_finished': 'Scan finished',
@@ -217,7 +217,7 @@ class AppLocalizations {
       'month_dec': 'Dec',
 
       // Onboarding
-      'welcome_title': 'Welcome to the BookBank app.',
+      'welcome_title': 'Welcome to the Tangrao app.',
       'welcome_subtitle':
           'Conveniently record your income and expenses, and view detailed spending statistics.',
       'next': 'Next',
@@ -397,7 +397,7 @@ If you have any questions about this privacy policy, please contact the develope
       // Slip scan
       'scan_images': 'สแกนสลิป',
       'scan_images_info':
-          'BookBank จะตรวจหารูปสลิปธนาคารใหม่ อ่านจำนวนเงินและวันที่ แล้วให้คุณยืนยันก่อนบันทึก',
+          'Tangrao จะตรวจหารูปสลิปธนาคารใหม่ อ่านจำนวนเงินและวันที่ แล้วให้คุณยืนยันก่อนบันทึก',
       'scan_now': 'สแกนตอนนี้',
       'scanning_in_progress': 'กำลังสแกน…',
       'scan_finished': 'สแกนเสร็จแล้ว',
@@ -466,7 +466,7 @@ If you have any questions about this privacy policy, please contact the develope
       'month_dec': 'ธ.ค.',
 
       // Onboarding
-      'welcome_title': 'ยินดีต้อนรับสู่แอป BookBank',
+      'welcome_title': 'ยินดีต้อนรับสู่แอป Tangrao',
       'welcome_subtitle':
           'บันทึกรายรับและรายจ่ายได้อย่างสะดวก และดูสถิติการใช้จ่ายโดยละเอียด',
       'next': 'ถัดไป',
@@ -644,7 +644,7 @@ If you have any questions about this privacy policy, please contact the develope
 
       // Slip scan
       'scan_images': '扫描小票',
-      'scan_images_info': 'BookBank 会检查新照片中的银行小票，读取金额和日期，并在保存前请求确认。',
+      'scan_images_info': 'Tangrao 会检查新照片中的银行小票，读取金额和日期，并在保存前请求确认。',
       'scan_now': '立即扫描',
       'scanning_in_progress': '正在扫描…',
       'scan_finished': '扫描完成',
@@ -712,7 +712,7 @@ If you have any questions about this privacy policy, please contact the develope
       'month_dec': '12月',
 
       // Onboarding
-      'welcome_title': '欢迎使用 BookBank 应用',
+      'welcome_title': '欢迎使用 Tangrao 应用',
       'welcome_subtitle': '便捷记录您的收支，查看详细的消费统计',
       'next': '下一步',
       'select_currency': '选择您的货币',

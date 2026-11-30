@@ -3,10 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import 'package:bookbank/core/localization/app_localizations.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/data/database.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/data/database.dart';
 
 class ContributionGraph extends StatefulWidget {
   final List<MyData> transactions;

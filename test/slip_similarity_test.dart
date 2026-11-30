@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:bookbank/features/transaction/transaction_scan/utils/slip_similarity.dart';
+import 'package:tangrao/features/transaction/transaction_scan/utils/slip_similarity.dart';
 
 void main() {
   test('textSimilarity is high for same slip layout text', () {

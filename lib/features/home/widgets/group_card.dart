@@ -1,11 +1,11 @@
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/features/home/popup/popup_group.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/features/home/popup/popup_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 /// Data class ส่งระหว่าง Draggable source → DragTarget
 class GroupDragData {

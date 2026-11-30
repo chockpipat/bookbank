@@ -5,27 +5,27 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/Widgets/header/header.dart';
-import 'package:bookbank/features/home/widgets/dashboard_summary.dart';
-import 'package:bookbank/features/home/widgets/cash_box.dart';
-import 'package:bookbank/features/home/widgets/group_card.dart';
-import 'package:bookbank/features/home/popup/transfer_popup.dart';
-import 'package:bookbank/utils/calculations.dart';
-import 'package:bookbank/features/home/widgets/menu_items.dart';
-import 'package:bookbank/features/setting/widgets/editGroup/editGroup_sgreen.dart';
-import 'package:bookbank/features/transaction/transaction_screen.dart';
-import 'package:bookbank/Widgets/hasError.dart';
-import 'package:bookbank/features/transaction/transaction_scan/scan_screen.dart';
-import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+import 'package:tangrao/Widgets/header/header.dart';
+import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
+import 'package:tangrao/features/home/widgets/cash_box.dart';
+import 'package:tangrao/features/home/widgets/group_card.dart';
+import 'package:tangrao/features/home/popup/transfer_popup.dart';
+import 'package:tangrao/utils/calculations.dart';
+import 'package:tangrao/features/home/widgets/menu_items.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
+import 'package:tangrao/features/transaction/transaction_screen.dart';
+import 'package:tangrao/Widgets/hasError.dart';
+import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Database ──────────
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
-import 'package:bookbank/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 
 // ────────── Group Data Model ──────────
 class GroupData {

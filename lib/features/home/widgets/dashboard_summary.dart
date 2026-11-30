@@ -3,11 +3,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/Widgets/lieChart.dart';
-import 'package:bookbank/features/home/popup/popup_main.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/Widgets/lieChart.dart';
+import 'package:tangrao/features/home/popup/popup_main.dart';
 
 class DashboardSummary extends StatefulWidget {
   final double totalBalance;

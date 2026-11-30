@@ -1,11 +1,11 @@
-import 'package:bookbank/Widgets/lieChart.dart';
+import 'package:tangrao/Widgets/lieChart.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/core/localization/app_localizations.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
 
 // ----- Display Widget -----
 class PopupMain extends StatelessWidget {

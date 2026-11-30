@@ -1,14 +1,14 @@
-import 'package:bookbank/Widgets/lieChart.dart';
+import 'package:tangrao/Widgets/lieChart.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
-import 'package:bookbank/utils/calculations.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/utils/calculations.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 class PopupGroup extends StatefulWidget {
   final String groupName;

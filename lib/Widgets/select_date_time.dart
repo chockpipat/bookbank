@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 // ────────── theme & localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Functions ──────────
 Future<void> showSelectDateTime({

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'package:bookbank/data/database.dart';
+import 'package:tangrao/data/database.dart';
 
 /// SQLite database helper for CRUD operations
 class DatabaseHelper {

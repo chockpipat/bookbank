@@ -3,8 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/data/db_helper.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/data/db_helper.dart';
 
 class TransactionAmount extends StatefulWidget {
   final Function(String?)? onChanged;

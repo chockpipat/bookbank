@@ -6,10 +6,10 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import 'package:bookbank/core/localization/app_localizations.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 class TransactionScan extends StatelessWidget {
   const TransactionScan({super.key});

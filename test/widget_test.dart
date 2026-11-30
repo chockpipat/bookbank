@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:bookbank/features/transaction/transaction_scan/utils/slip_parser.dart';
+import 'package:tangrao/features/transaction/transaction_scan/utils/slip_parser.dart';
 
 void main() {
   const parser = SlipParser();

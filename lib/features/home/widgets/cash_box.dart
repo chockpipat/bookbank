@@ -6,11 +6,11 @@ import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // ─────────── Theme & Localization ──────────
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ─────────── Drag data ──────────
-import 'package:bookbank/features/home/widgets/group_card.dart';
+import 'package:tangrao/features/home/widgets/group_card.dart';
 
 class UnallocatedSummary extends StatefulWidget {
   final double unallocatedAmount;

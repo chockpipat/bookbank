@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/features/notebook/providers/note_provider.dart';
+import 'package:tangrao/features/notebook/providers/note_provider.dart';
 
 // ────────── Database ──────────
-import 'package:bookbank/data/database.dart';
+import 'package:tangrao/data/database.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Widgets ──────────
 class NoteEditorDialog extends StatefulWidget {

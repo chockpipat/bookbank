@@ -6,14 +6,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/Widgets/dashboard_range_picker.dart';
+import 'package:tangrao/Widgets/dashboard_range_picker.dart';
 
 // ────────── Data ──────────
-import 'package:bookbank/data/database.dart';
+import 'package:tangrao/data/database.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 class DashboardChart extends StatefulWidget {
   final List<MyData> transactions;

@@ -7,17 +7,17 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart' as material_ui;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:bookbank/features/onboarding/providers/onboarding_provider.dart';
-import 'package:bookbank/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+import 'package:tangrao/features/onboarding/providers/onboarding_provider.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
-import 'package:bookbank/features/notebook/providers/note_provider.dart';
-import 'package:bookbank/features/onboarding/onboarding_page_1.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/notebook/providers/note_provider.dart';
+import 'package:tangrao/features/onboarding/onboarding_page_1.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

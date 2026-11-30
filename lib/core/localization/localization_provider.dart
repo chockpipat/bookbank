@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bookbank/core/localization/app_localizations.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 // ────────── Supported Languages ──────────

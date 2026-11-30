@@ -6,24 +6,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/theme/app_theme.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Database ──────────
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
 
 // ────────── Records Utils ──────────
-import 'package:bookbank/features/records/utils/record_filter.dart';
-import 'package:bookbank/features/records/utils/record_utils.dart';
-import 'package:bookbank/features/transaction/transaction_screen.dart';
+import 'package:tangrao/features/records/utils/record_filter.dart';
+import 'package:tangrao/features/records/utils/record_utils.dart';
+import 'package:tangrao/features/transaction/transaction_screen.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/features/records/widgets/record_list.dart';
-import 'package:bookbank/features/records/widgets/filter_bottom_sheet.dart';
-import 'package:bookbank/Widgets/select_date_time.dart';
-import 'package:bookbank/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
-import 'package:bookbank/Widgets/hasError.dart';
+import 'package:tangrao/features/records/widgets/record_list.dart';
+import 'package:tangrao/features/records/widgets/filter_bottom_sheet.dart';
+import 'package:tangrao/Widgets/select_date_time.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/Widgets/hasError.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});

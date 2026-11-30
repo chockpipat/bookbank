@@ -5,10 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // ────────── localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Widget ──────────
-import 'package:bookbank/features/home/widgets/notifications.dart';
+import 'package:tangrao/features/home/widgets/notifications.dart';
 class Header extends StatelessWidget {
   const Header({super.key});
 

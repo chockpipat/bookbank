@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:bookbank/core/theme/app_theme.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
 import 'package:intl/intl.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:provider/provider.dart';
 
 class CategoryPieChart extends StatelessWidget {

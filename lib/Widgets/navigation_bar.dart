@@ -4,14 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Widgets ──────────
-import 'package:bookbank/features/home/home_screen.dart';
-import 'package:bookbank/features/dashboard/dashboard_screen.dart';
-import 'package:bookbank/features/records/record_screen.dart';
-import 'package:bookbank/features/notebook/noteBook_screen.dart';
-import 'package:bookbank/features/setting/setting_screen.dart';
+import 'package:tangrao/features/home/home_screen.dart';
+import 'package:tangrao/features/dashboard/dashboard_screen.dart';
+import 'package:tangrao/features/records/record_screen.dart';
+import 'package:tangrao/features/notebook/noteBook_screen.dart';
+import 'package:tangrao/features/setting/setting_screen.dart';
 
 // ────────── Stateful Widget ──────────
 class HomePage extends StatefulWidget {

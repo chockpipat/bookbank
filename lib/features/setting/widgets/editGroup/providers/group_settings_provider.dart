@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:bookbank/data/database.dart';
-import 'package:bookbank/data/db_helper.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/data/db_helper.dart';
 
 class GroupSettingsProvider extends ChangeNotifier {
   List<GroupSettings> _groupSettings = [];

@@ -14,7 +14,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePickerMode, CupertinoPicker;
 
 // ────────── Theme & Localization ──────────
-import 'package:bookbank/core/localization/localization_provider.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Pick mode ──────────
 enum DashboardPickMode { day, month, year }

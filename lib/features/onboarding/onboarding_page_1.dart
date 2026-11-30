@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:bookbank/core/localization/localization_provider.dart';
-import 'package:bookbank/features/onboarding/providers/onboarding_provider.dart';
-import 'package:bookbank/Widgets/navigation_bar.dart';
-import 'package:bookbank/features/setting/widgets/privacy_policy_dialog.dart';
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/features/onboarding/providers/onboarding_provider.dart';
+import 'package:tangrao/Widgets/navigation_bar.dart';
+import 'package:tangrao/features/setting/widgets/privacy_policy_dialog.dart';
 import 'onboarding_page_2.dart';
 
 // ─── Onboarding Wrapper ───────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ class _OnboardingPage1State extends State<OnboardingPage1>
                     children: [
                       // App Name
                       Text(
-                        'BookBank',
+                        'Tangrao',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16.sp,
@@ -203,7 +203,7 @@ class _OnboardingPage1State extends State<OnboardingPage1>
                             child: Padding(
                               padding: EdgeInsets.all(14.w),
                               child: Image.asset(
-                                'lib/core/icons/BookBank_Logo 1.png',
+                                'lib/core/icons/Tangrao_Logo 1.png',
                                 color: Colors.white,
                               ),
                             ),
