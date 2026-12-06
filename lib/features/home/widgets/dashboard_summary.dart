@@ -240,7 +240,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
           ),
 
           Text(
-            locProvider.formatAmount(balance),
+            isBalanceVisible ? locProvider.formatAmount(balance) : '******',
             style: TextStyle(fontSize: AppSize.m.sp),
           ),
         ],

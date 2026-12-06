@@ -62,7 +62,7 @@ class TransactionScan extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        loc.scanAutoDetect,
+                        loc.scanAutoSlip,
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: theme.colorScheme.onSurface,

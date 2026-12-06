@@ -153,7 +153,7 @@ class AppLocalizations {
       'scanning_in_progress': 'Scanning…',
       'scan_finished': 'Scan finished',
       'show_all': 'Show all',
-      'scan_auto_detect': 'Auto scan new photos',
+      'scan_auto_slip': 'Auto scan new slips',
       'scan_permission_required':
           'Photo access is needed to find new bank slip images.',
       'grant_permission': 'Grant access',
@@ -402,7 +402,7 @@ If you have any questions about this privacy policy, please contact the develope
       'scanning_in_progress': 'กำลังสแกน…',
       'scan_finished': 'สแกนเสร็จแล้ว',
       'show_all': 'แสดงทั้งหมด',
-      'scan_auto_detect': 'สแกนอัตโนมัติเมื่อมีรูปใหม่',
+      'scan_auto_slip': 'สแกนอัตโนมัติเมื่อมีสลิปใหม่',
       'scan_permission_required':
           'ต้องการสิทธิ์เข้าถึงรูปภาพเพื่อค้นหารูปสลิปธนาคารใหม่',
       'grant_permission': 'ให้สิทธิ์เข้าถึง',
@@ -649,7 +649,7 @@ If you have any questions about this privacy policy, please contact the develope
       'scanning_in_progress': '正在扫描…',
       'scan_finished': '扫描完成',
       'show_all': '显示全部',
-      'scan_auto_detect': '自动扫描新照片',
+      'scan_auto_slip': '自动扫描新小票',
       'scan_permission_required': '需要照片访问权限才能查找新的银行小票图片。',
       'grant_permission': '授予访问权限',
       'scan_unsupported': '小票扫描仅支持 Android。',
@@ -901,7 +901,7 @@ If you have any questions about this privacy policy, please contact the develope
   String get scanningInProgress => translate('scanning_in_progress');
   String get scanFinished => translate('scan_finished');
   String get showAll => translate('show_all');
-  String get scanAutoDetect => translate('scan_auto_detect');
+  String get scanAutoSlip => translate('scan_auto_slip');
   String get scanPermissionRequired => translate('scan_permission_required');
   String get grantPermission => translate('grant_permission');
   String get scanUnsupported => translate('scan_unsupported');

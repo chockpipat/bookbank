@@ -38,6 +38,7 @@ class SettingMenuItem {
   String? showData;
   bool segmentedButton = false;
   ValueChanged<String>? onSegmentedChanged;
+  bool offChevronRight = false;
 
   SettingMenuItem({
     required this.title,
@@ -48,6 +49,7 @@ class SettingMenuItem {
     this.showData,
     this.segmentedButton = false,
     this.onSegmentedChanged,
+    this.offChevronRight = false,
   });
 
   Widget build(BuildContext context) {
@@ -122,7 +124,7 @@ class SettingMenuItem {
                     ),
                   SizedBox(width: 8.w),
 
-                  if (title != loc.downloadData && title != loc.deleteData)
+                  if (!offChevronRight)
                     Icon(
                       Icons.chevron_right,
                       size: 18.sp,
@@ -366,6 +368,32 @@ class _SettingScreenState extends State<SettingScreen> {
               ),
               SizedBox(height: 20.h),
 
+              // ────────── Notifications ──────────
+              SettingBackingClasses.settingMenuItem(
+                context: context,
+                title: loc.notificationsFromLogs,
+                child: Column(
+                  children: [
+                    SettingMenuItem(
+                      title: loc.notificationsFromLogs,
+                      icon: LucideIcons.bell,
+                      switchValue: context.watch<ThemeProvider>().isDarkMode,
+                      onSwitchChanged: (_) =>
+                          context.read<ThemeProvider>().toggleTheme(),
+                    ).build(context),
+
+                    SettingMenuItem(
+                      title: loc.scanNotification,
+                      icon: LucideIcons.bell,
+                      switchValue: context.watch<SlipScanProvider>().notifyOnScan,
+                      onSwitchChanged: (value) =>
+                          context.read<SlipScanProvider>().setNotifyOnScan(value),
+                    ).build(context),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20.h),
+
               // ────────── Advanced settings ──────────
               SettingBackingClasses.settingMenuItem(
                 context: context,
@@ -381,27 +409,16 @@ class _SettingScreenState extends State<SettingScreen> {
                     ).build(context),
 
                     SettingMenuItem(
-                      title: loc.scanAutoDetect,
-                      icon: LucideIcons.scanEye,
+                      title: loc.scanAutoSlip,
+                      icon: LucideIcons.scan,
                       switchValue: context.watch<SlipScanProvider>().enabled,
                       onSwitchChanged: (value) =>
                           context.read<SlipScanProvider>().setEnabled(value),
                     ).build(context),
 
                     SettingMenuItem(
-                      title: loc.scanNotification,
-                      icon: LucideIcons.bell,
-                      switchValue: context
-                          .watch<SlipScanProvider>()
-                          .notifyOnScan,
-                      onSwitchChanged: (value) => context
-                          .read<SlipScanProvider>()
-                          .setNotifyOnScan(value),
-                    ).build(context),
-
-                    SettingMenuItem(
-                      title: loc.scanSettingsTitle,
-                      icon: LucideIcons.scan,
+                      title: 'Set spending limits',
+                      icon: LucideIcons.currency,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -410,14 +427,6 @@ class _SettingScreenState extends State<SettingScreen> {
                           ),
                         );
                       },
-                    ).build(context),
-
-                    SettingMenuItem(
-                      title: loc.notificationsFromLogs,
-                      icon: LucideIcons.bookmark,
-                      segmentedButton: true,
-                      onSwitchChanged: (_) {},
-                      onSegmentedChanged: (value) {},
                     ).build(context),
                   ],
                 ),
@@ -459,13 +468,21 @@ class _SettingScreenState extends State<SettingScreen> {
                     const Divider(color: Colors.grey),
 
                     SettingMenuItem(
-                      title: loc.downloadData,
+                      title: 'Import Data (.csv)',
+                      icon: LucideIcons.databaseArrowDown,
+                      offChevronRight: true,
+                    ).build(context),
+
+                    SettingMenuItem(
+                      title: '${loc.downloadData} (.csv)',
                       icon: LucideIcons.download,
+                      offChevronRight: true,
                     ).build(context),
 
                     SettingMenuItem(
                       title: loc.deleteData,
                       icon: LucideIcons.trash,
+                      offChevronRight: true,
                       onTap: () {
                         ScaffoldMessenger.of(
                           context,

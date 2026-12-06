@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'privacy_policy_dialog.dart';
 
+import 'package:tangrao/Widgets/versionInfo.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 
@@ -58,92 +58,39 @@ class AboutSgreen extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
 
-                  Text(
-                    "${loc.appVersion} 2.0.1",
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
+                  const VersionInfo(),
                 ],
               ),
             ),
             SizedBox(height: 20),
 
             // ────────── Description ──────────
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainer.withValues(
-                    alpha: 0.5,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  loc.appDescription,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
+            Text(
+              loc.appDescription,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: theme.colorScheme.onSurface,
               ),
             ),
-            SizedBox(height: 20),
+            SizedBox(height: 24),
 
             // ────────── Developer Info ──────────
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainer.withValues(
-                  alpha: 0.5,
-                ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.developer,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-
-                  Text(
-                    'Chockpipat Kongdee',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+            Text(
+              loc.developer,
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w500,
               ),
             ),
-            SizedBox(height: 20),
+            SizedBox(height: 4),
 
-            // ────────── Privacy Policy Button ──────────
-            TextButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => PrivacyPolicyDialog(),
-                );
-              },
-              child: Center(
-                child: Text(
-                  loc.privacyPolicy,
-                  style: TextStyle(
-                    fontSize: AppSize.sm.sp,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
+            Text(
+              'Chockpipat Kongdee',
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
