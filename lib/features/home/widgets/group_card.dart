@@ -123,7 +123,7 @@ class _GroupCardState extends State<GroupCard>
             width: MediaQuery.of(context).size.width / 2 - 30.w,
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
+              color: theme.colorScheme.secondary,
               borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
                 color: widget.groupColor.withValues(alpha: 0.8),
@@ -209,7 +209,7 @@ class _GroupCardState extends State<GroupCard>
           width: double.infinity,
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: theme.colorScheme.secondary,
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: _CardContent(
@@ -302,7 +302,7 @@ class _CardContent extends StatelessWidget {
               Text(
                 locProvider.formatAmount(savingsGoalAmount),
                 style: TextStyle(
-                  color: theme.colorScheme.outline,
+                  color: Colors.black.withValues(alpha: 0.3),
                   fontSize: 11.sp,
                 ),
               ),
@@ -319,7 +319,7 @@ class _CardContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4.r),
                 child: LinearProgressIndicator(
                   value: (groupAmount / savingsGoalAmount).clamp(0.0, 1.0),
-                  backgroundColor: AppColors.grey.withValues(alpha: 0.2),
+                  backgroundColor: ThemeColors.subtitle,
                   valueColor: AlwaysStoppedAnimation<Color>(groupColor),
                   minHeight: 4.h,
                 ),

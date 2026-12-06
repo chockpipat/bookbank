@@ -16,6 +16,14 @@ class AppSize {
   static const double l = base;
 }
 
+class ThemeColors {
+  static const Color mainColor = Color(0xFF0E4734);
+  static const Color backgroundOnMainColor = Color(0xFF0E4734);
+  static final Color subtitle = const Color(0xFFD9D9D9);
+  static const Color cardLightTheme = Color(0xFFEBEBEB);
+  static const Color cardDarkTheme = Color(0xFF202020);
+}
+
 class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
@@ -58,36 +66,44 @@ class ThemeProvider extends ChangeNotifier {
 class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
-      fontFamily: 'ADLaMDisplay',
+      // fontFamily: 'ADLaMDisplay',
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: Colors.white,
       colorScheme: ColorScheme.light(
-        surface: AppColors.white,
         surfaceContainerHighest: AppColors.white,
         surfaceDim: AppColors.grey,
         outlineVariant: AppColors.grey,
         outline: AppColors.black.withValues(alpha: 0.5),
         surfaceBright: AppColors.charcoal,
         surfaceContainer: AppColors.grey,
-        primary: Colors.blue,
+
+        surface: Colors.black, // สีข้อความ
+        primary: ThemeColors.mainColor, // สีหลักของแอป
+        onPrimary: Colors.white, // สีข้อความบนสีหลัก
+        secondary: ThemeColors.cardLightTheme, // สีพื้นหลังของ card
+        primaryContainer: ThemeColors.backgroundOnMainColor, // สีพื้นหลังบนสีหลัก
       ),
     );
   }
 
   static ThemeData get darkTheme {
     return ThemeData(
-      fontFamily: 'ADLaMDisplay',
+      // fontFamily: 'ADLaMDisplay',
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.black,
+      scaffoldBackgroundColor: Colors.black,
       colorScheme: ColorScheme.dark(
-        surface: AppColors.charcoal, // card
         surfaceContainerHighest: AppColors.white,
         surfaceDim: AppColors.mediumGrey, // background in card
         outlineVariant: AppColors.black, // border card
         outline: AppColors.mediumGrey, // line && description
         surfaceBright: AppColors.charcoal, // navigation bar
         surfaceContainer: AppColors.card, // card
-        primary: Colors.blue,
+
+        surface: Colors.white, // สีข้อความ
+        primary: ThemeColors.mainColor, // สีหลักของแอป
+        onPrimary: Colors.white, // สีข้อความบนสีหลัก
+        secondary: ThemeColors.cardDarkTheme, // สีพื้นหลังของ card
+        primaryContainer: ThemeColors.backgroundOnMainColor, // สีพื้นหลังบนสีหลัก
       ),
     );
   }

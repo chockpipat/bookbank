@@ -178,7 +178,7 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
           height: 65.h,
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: theme.colorScheme.secondary,
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: Column(
@@ -187,16 +187,18 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
               Text(
                 loc.cashBox,
                 style: textTheme.bodySmall?.copyWith(
-                  fontSize: AppSize.xs.sp,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  fontSize: 12.sp,
+                  color: Colors.black.withValues(alpha: 0.4),
                 ),
               ),
               SizedBox(height: 4.h),
+
               Text(
                 locProvider.formatAmount(widget.unallocatedAmount),
                 style: textTheme.bodySmall?.copyWith(
-                  fontSize: AppSize.sm.sp,
+                  fontSize: 14.sp,
                   color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],

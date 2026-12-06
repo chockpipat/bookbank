@@ -25,7 +25,7 @@ class MenuItems extends StatelessWidget {
           child: FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.surface,
+              backgroundColor: theme.colorScheme.secondary,
               foregroundColor: theme.colorScheme.onSurface,
               padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(

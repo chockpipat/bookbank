@@ -4,18 +4,19 @@ import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-// ────────── localization ──────────
+// ────────── localization && Theme ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widget ──────────
 import 'package:tangrao/features/home/widgets/notifications.dart';
+
 class Header extends StatelessWidget {
   const Header({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return Consumer<LocalizationProvider>(
       builder: (context, locProvider, child) {
@@ -41,16 +42,18 @@ class Header extends StatelessWidget {
                       children: [
                         Text(
                           'Tangrao',
-                          style: textTheme.titleLarge?.copyWith(
+                          style: TextStyle(
+                            color: theme.colorScheme.onPrimary,
+                            fontWeight: FontWeight.bold,
                             fontSize: 20.sp,
                           ),
                         ),
 
                         Text(
                           loc.headerDescription,
-                          style: textTheme.bodyMedium?.copyWith(
+                          style: TextStyle(
                             fontSize: 12.sp,
-                            color: theme.colorScheme.outline,
+                            color: ThemeColors.subtitle,
                           ),
                         ),
                       ],
@@ -58,25 +61,20 @@ class Header extends StatelessWidget {
                   ],
                 ),
 
-                Row(
-                  children: [
-                    // ────────── warn button ──────────
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const Notifications(),
-                          ),
-                        );
-                      },
-                      style: IconButton.styleFrom(
-                        backgroundColor:
-                            theme.colorScheme.surface,
+                // ────────── warn button ──────────
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const Notifications(),
                       ),
-                      icon: Icon(LucideIcons.bell, size: 18.sp),
-                    ),
-                  ],
+                    );
+                  },
+                  style: IconButton.styleFrom(
+                    backgroundColor: theme.colorScheme.secondary,
+                  ),
+                  icon: Icon(LucideIcons.bell, size: 18.sp),
                 ),
               ],
             ),

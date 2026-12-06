@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -65,19 +64,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<MyData> _transactions = [];
   double _totalBalance = 0;
-  double _bankBalance = 0;
-  double _cashBalance = 0;
 
   // Unallocated amount
   double _unallocatedAmount = 0;
   double _unallocatedPercentage = 0;
 
   // Totals
-  double _incomeTotal = 0;
-  double _expenseTotal = 0;
-  double _monthlyIncome = 0;
-  double _monthlyExpense = 0;
-  List<FlSpot> _spots = [];
   SlipScanProvider? _slipScanProvider;
   int _confirmedSlipCount = 0;
 
@@ -206,19 +198,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Calculate total balance
     _totalBalance = calc.sumAll().toDouble();
-    _bankBalance = calc.sumBank().toDouble();
-    _cashBalance = calc.sumCash().toDouble();
-    _incomeTotal = calc.income().toDouble();
-    _expenseTotal = calc.expense().toDouble();
-    _monthlyIncome = calc.monthlyIncome();
-    _monthlyExpense = calc.monthlyExpense();
 
     // Calculate unallocated amount
     _unallocatedAmount = calc.unallocatedAmount();
     _unallocatedPercentage = calc.calculateUnallocatedPercentage();
-
-    // Generate monthly spots
-    _spots = calc.generateMonthlySpots();
   }
 
   /// ────────── Handle transfer drop ──────────
@@ -321,35 +304,47 @@ class _HomeScreenState extends State<HomeScreen> {
             .toList();
 
         return Scaffold(
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              return Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 115.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          body: SingleChildScrollView(
+            child: Stack(
+              children: [
+                Column(
                   children: [
                     // ────────── Header ──────────
-                    Header(),
-                    SizedBox(height: 16.h),
+                    Container(
+                      padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 16.h),
+                      height: 195.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image: AssetImage('lib/core/images/test.jpeg'),
+                          fit: BoxFit.cover,
+                          colorFilter: ColorFilter.mode(
+                            Colors.black.withValues(alpha: 0.2),
+                            BlendMode.darken,
+                          ),
+                        ),
+                      ),
+                      child: Header(),
+                    ),
 
-                    Expanded(
-                      child: SingleChildScrollView(
+                    // ────────── Dashboard Summary (layout spacer) ──────────
+                    Offstage(
+                      child: DashboardSummary(totalBalance: _totalBalance),
+                    ),
+
+                    // ────────── Content ──────────
+                    Transform.translate(
+                      offset: Offset(0, -20.h),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.fromLTRB(20.w, 70.h, 20.w, 90.h),
+                        decoration: BoxDecoration(
+                          color: theme.scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // ────────── Dashboard Summary ──────────
-                            DashboardSummary(
-                              totalBalance: _totalBalance,
-                              bankBalance: _bankBalance,
-                              cashBalance: _cashBalance,
-                              incomeTotal: _incomeTotal,
-                              expenseTotal: _expenseTotal,
-                              monthlyIncome: _monthlyIncome,
-                              monthlyExpense: _monthlyExpense,
-                              spots: _spots,
-                            ),
-                            SizedBox(height: 12.h),
-
                             // ────────── Menu Items ──────────
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -431,7 +426,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               loc.cashBox,
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: theme.colorScheme.outline,
+                                color: theme.colorScheme.surface,
                               ),
                             ),
                             SizedBox(height: 8.h),
@@ -453,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: 12.h),
+                            SizedBox(height: 18.h),
 
                             // ────────── Category Header ──────────
                             Row(
@@ -463,12 +458,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   loc.group,
                                   style: TextStyle(
                                     fontSize: 12.sp,
-                                    color: theme.colorScheme.outline,
+                                    color: theme.colorScheme.surface,
                                   ),
                                 ),
 
                                 // Edit Category Button
-                                FilledButton.icon(
+                                TextButton(
                                   onPressed: () {
                                     Navigator.push(
                                       context,
@@ -478,21 +473,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     );
                                   },
-                                  style: FilledButton.styleFrom(
+                                  style: TextButton.styleFrom(
                                     backgroundColor: Colors.transparent,
-                                    foregroundColor: theme.colorScheme.outline,
+                                    foregroundColor: Colors.transparent,
                                     padding: EdgeInsets.zero,
                                     minimumSize: Size.zero,
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  label: Text(
+                                  child: Text(
                                     loc.editGroup,
-                                    style: TextStyle(fontSize: 12.sp),
-                                  ),
-                                  icon: Icon(
-                                    LucideIcons.folderEdit,
-                                    size: 16.sp,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: theme.colorScheme.primary,
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -599,8 +594,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-              );
-            },
+
+                // ────────── Dashboard Summary (top layer) ──────────
+                Positioned(
+                  top: 126.h,
+                  left: 20.w,
+                  right: 20.w,
+                  child: DashboardSummary(totalBalance: _totalBalance),
+                ),
+              ],
+            ),
           ),
         );
       },
