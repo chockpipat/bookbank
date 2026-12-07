@@ -1,7 +1,9 @@
+// ────────── Packages & Providers ──────────
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Theme & Localization ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
@@ -13,13 +15,13 @@ import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
 import 'package:tangrao/features/home/widgets/cash_box.dart';
 import 'package:tangrao/features/home/widgets/group_card.dart';
 import 'package:tangrao/features/home/popup/transfer_popup.dart';
+import 'package:tangrao/features/home/widgets/urgent_items.dart';
 import 'package:tangrao/utils/calculations.dart';
 import 'package:tangrao/features/home/widgets/menu_items.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
 import 'package:tangrao/features/transaction/transaction_screen.dart';
 import 'package:tangrao/Widgets/hasError.dart';
 import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
-import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Database ──────────
 import 'package:tangrao/data/database.dart';
@@ -340,7 +342,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: EdgeInsets.fromLTRB(20.w, 70.h, 20.w, 90.h),
                         decoration: BoxDecoration(
                           color: theme.scaffoldBackgroundColor,
-                          borderRadius: BorderRadius.circular(14.r),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(14.r),
+                            topRight: Radius.circular(14.r),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +424,77 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: 12.h),
+                            SizedBox(height: 18.h),
+
+                            // ────────── Urgent Items ──────────
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Urgent Items',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: theme.colorScheme.surface,
+                                  ),
+                                ),
+
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const EditGroupSgreen(),
+                                      ),
+                                    );
+                                  },
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    foregroundColor: Colors.transparent,
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    'Manage urgent Items',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: theme.colorScheme.primary,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+
+                            // Urgent Items List
+                            SizedBox(
+                              width: double.infinity,
+                              height: 95.h,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                separatorBuilder: (context, index) {
+                                  return const SizedBox(width: 12);
+                                },
+                                itemCount: 5,
+                                itemBuilder: (context, index) {
+                                  return UrgentItems(
+                                    title: 'Food',
+                                    amount: '\$ 320',
+                                    icon: LucideIcons.alertTriangle,
+                                    color: const Color.fromARGB(
+                                      255,
+                                      146,
+                                      41,
+                                      0,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            SizedBox(height: 18.h),
 
                             // ────────── Cash Box ──────────
                             Text(

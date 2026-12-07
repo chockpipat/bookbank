@@ -53,36 +53,20 @@ class _HomePageState extends State<HomePage> {
         width: 50.w,
         height: 50.h,
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  colors: [Color.fromARGB(255, 65, 65, 65), Colors.transparent],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                )
-              : null,
+          color: isSelected
+              ? theme.colorScheme.primary.withValues(alpha: 0.2)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(14.r),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Active indicator
-            if (isSelected) ...[
-              Container(
-                width: double.infinity,
-                height: 1.h,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-              ),
-            ],
-            SizedBox(height: 12.h),
-
             // Icons
             Icon(
               icon,
               color: isSelected
-                  ? theme.colorScheme.surfaceContainerHighest
+                  ? theme.colorScheme.primary
                   : theme.colorScheme.outline,
               size: 18.sp,
             ),
@@ -93,8 +77,9 @@ class _HomePageState extends State<HomePage> {
               label,
               style: TextStyle(
                 color: isSelected
-                    ? theme.colorScheme.surfaceContainerHighest
+                    ? theme.colorScheme.primary
                     : theme.colorScheme.outline,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 10.sp,
               ),
             ),
@@ -127,24 +112,26 @@ class _HomePageState extends State<HomePage> {
                 right: 0,
                 child: Container(
                   height: 65.h,
+                  padding: EdgeInsets.only(top: 6.h),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceBright,
-                    // border: Border(
-                    //   top: BorderSide(
-                    //     color: theme.scaffoldBackgroundColor,
-                    //     width: 1.w,
-                    //   ),
-                    // ),
+                    color: theme.scaffoldBackgroundColor,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(14.r),
                       topRight: Radius.circular(14.r),
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.shadow.withValues(alpha: 0.2),
+                        blurRadius: 10.r,
+                        offset: Offset(0, -2.h),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildNavItem(0, LucideIcons.house, loc.home),
+                      _buildNavItem(0, LucideIcons.layoutDashboard, loc.home),
                       _buildNavItem(1, LucideIcons.layoutList, loc.record),
                       _buildNavItem(
                         2,

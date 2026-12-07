@@ -12,6 +12,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 // ─────────── Drag data ──────────
 import 'package:tangrao/features/home/widgets/group_card.dart';
 
+// ─────────── Widget ──────────
 class UnallocatedSummary extends StatefulWidget {
   final double unallocatedAmount;
 
@@ -27,6 +28,7 @@ class UnallocatedSummary extends StatefulWidget {
   State<UnallocatedSummary> createState() => _UnallocatedSummaryState();
 }
 
+// ─────────── State ──────────
 class _UnallocatedSummaryState extends State<UnallocatedSummary>
     with SingleTickerProviderStateMixin {
   bool _isHovering = false;
@@ -84,31 +86,39 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
             height: 65.h,
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
+              color: theme.colorScheme.primary,
               borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: Colors.amber.withValues(alpha: 0.8),
-                width: 1.5,
-              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  loc.cashBox,
-                  style: textTheme.bodySmall?.copyWith(
-                    fontSize: AppSize.xs.sp,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-                SizedBox(height: 4.h),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      loc.cashBox,
+                      style: textTheme.bodySmall?.copyWith(
+                        fontSize: 12.sp,
+                        color: ThemeColors.subtitle,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
 
-                Text(
-                  locProvider.formatAmount(widget.unallocatedAmount),
-                  style: textTheme.bodySmall?.copyWith(
-                    fontSize: AppSize.sm.sp,
-                    color: theme.colorScheme.onSurface,
-                  ),
+                    Text(
+                      locProvider.formatAmount(widget.unallocatedAmount),
+                      style: textTheme.bodySmall?.copyWith(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+
+                Icon(
+                  LucideIcons.packageOpen,
+                  size: 45.sp,
+                  color: Colors.white.withValues(alpha: 0.1),
                 ),
               ],
             ),
@@ -116,6 +126,7 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
         ),
       ),
 
+      // ────────── Dragging State ──────────
       childWhenDragging: Opacity(
         opacity: 0.25,
         child: _buildCardShell(
@@ -126,6 +137,7 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
         ),
       ),
 
+      // ────────── Drag Target ──────────
       child: DragTarget<GroupDragData>(
         onWillAcceptWithDetails: (details) {
           return details.data.groupId != cashBoxGroupId;
@@ -161,6 +173,7 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
     );
   }
 
+  // ─────────── Private Methods ──────────
   Widget _buildCardShell(
     ThemeData theme,
     TextTheme textTheme,
@@ -178,28 +191,39 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
           height: 65.h,
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: theme.colorScheme.secondary,
+            color: theme.colorScheme.primary,
             borderRadius: BorderRadius.circular(14.r),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                loc.cashBox,
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 12.sp,
-                  color: Colors.black.withValues(alpha: 0.4),
-                ),
-              ),
-              SizedBox(height: 4.h),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    loc.cashBox,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12.sp,
+                      color: Colors.white.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
 
-              Text(
-                locProvider.formatAmount(widget.unallocatedAmount),
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 14.sp,
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
+                  Text(
+                    locProvider.formatAmount(widget.unallocatedAmount),
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 16.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+
+              Icon(
+                LucideIcons.package,
+                size: 45.sp,
+                color: Colors.white.withValues(alpha: 0.1),
               ),
             ],
           ),

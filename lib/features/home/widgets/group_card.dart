@@ -1,5 +1,4 @@
 import 'package:tangrao/data/database.dart';
-import 'package:tangrao/features/home/popup/popup_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 
-/// Data class ส่งระหว่าง Draggable source → DragTarget
 class GroupDragData {
   final String groupId;
   final String groupName;
@@ -36,7 +34,6 @@ class GroupCard extends StatefulWidget {
   final bool savingsGoalEnabled;
   final double savingsGoalAmount;
 
-  /// Callback เมื่อมีการ drop GroupDragData มาที่การ์ดนี้
   final void Function(GroupDragData source)? onTransferDrop;
 
   const GroupCard({
@@ -118,19 +115,48 @@ class _GroupCardState extends State<GroupCard>
         color: Colors.transparent,
         child: Transform.scale(
           scale: 1.06,
-          child: Container(
+          child: SizedBox(
             height: 140.h,
             width: MediaQuery.of(context).size.width / 2 - 30.w,
-            padding: EdgeInsets.all(12.r),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.secondary,
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: widget.groupColor.withValues(alpha: 0.8),
-                width: 2,
-              ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14.r),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          'lib/core/images/test.jpeg',
+                          fit: BoxFit.cover,
+                        ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0),
+                                Colors.black.withValues(alpha: 1),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: EdgeInsets.all(12.r),
+                      child: cardContent,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            child: cardContent,
           ),
         ),
       ),
@@ -161,33 +187,10 @@ class _GroupCardState extends State<GroupCard>
         },
 
         builder: (context, candidateData, rejectedData) {
-          return GestureDetector(
-            onTap: () {
-              showDialog(
-                context: context,
-                barrierDismissible: true,
-                builder: (BuildContext context) {
-                  return Dialog(
-                    child: PopupGroup(
-                      groupName: widget.groupName,
-                      groupId: widget.groupId,
-                      groupColor: widget.groupColor,
-                      transactions: widget.transactions,
-                      icon: widget.groupIcon,
-                      percentage: widget.percentage,
-                      savingsGoalAmount: widget.savingsGoalAmount,
-                      savingsGoalEnabled: widget.savingsGoalEnabled,
-                      groupAmount: widget.groupAmount,
-                    ),
-                  );
-                },
-              );
-            },
-            child: _buildCardShell(
-              theme,
-              locProvider,
-              isHovering: _isHovering || candidateData.isNotEmpty,
-            ),
+          return _buildCardShell(
+            theme,
+            locProvider,
+            isHovering: _isHovering || candidateData.isNotEmpty,
           );
         },
       ),
@@ -207,20 +210,60 @@ class _GroupCardState extends State<GroupCard>
           duration: const Duration(milliseconds: 200),
           height: 130.h,
           width: double.infinity,
-          padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: theme.colorScheme.secondary,
             borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(
+              color: theme.colorScheme.secondary,
+              width: 3.w,
+            ),
           ),
-          child: _CardContent(
-            theme: theme,
-            locProvider: locProvider,
-            groupName: widget.groupName,
-            groupAmount: widget.groupAmount,
-            groupColor: widget.groupColor,
-            groupIcon: widget.groupIcon,
-            savingsGoalEnabled: widget.savingsGoalEnabled,
-            savingsGoalAmount: widget.savingsGoalAmount,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14.r),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'lib/core/images/test.jpeg',
+                        fit: BoxFit.cover,
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0),
+                              Colors.black.withValues(alpha: 1),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: EdgeInsets.all(12.r),
+                    child: _CardContent(
+                      theme: theme,
+                      locProvider: locProvider,
+                      groupName: widget.groupName,
+                      groupAmount: widget.groupAmount,
+                      groupColor: widget.groupColor,
+                      groupIcon: widget.groupIcon,
+                      savingsGoalEnabled: widget.savingsGoalEnabled,
+                      savingsGoalAmount: widget.savingsGoalAmount,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -254,36 +297,14 @@ class _CardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 45.w,
-              height: 45.h,
-              margin: EdgeInsets.only(bottom: 8.h),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(7.r),
-                border: Border.all(color: groupColor),
-                color: groupColor.withValues(alpha: 0.3),
-              ),
-              child: Icon(groupIcon, color: groupColor, size: 22.sp),
-            ),
-            Icon(
-              Icons.arrow_outward_sharp,
-              size: 20.sp,
-              color: theme.colorScheme.outline,
-            ),
-          ],
-        ),
-
         Text(
           groupName,
           style: TextStyle(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontSize: AppSize.xs.sp,
+            color: theme.colorScheme.onPrimary,
+            fontSize: 12.sp,
           ),
         ),
 
@@ -292,8 +313,9 @@ class _CardContent extends StatelessWidget {
             Text(
               locProvider.formatAmount(groupAmount),
               style: TextStyle(
-                fontSize: AppSize.m.sp,
-                color: theme.colorScheme.onSurface,
+                fontSize: 14.sp,
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimary,
               ),
             ),
             const Spacer(),
@@ -302,7 +324,7 @@ class _CardContent extends StatelessWidget {
               Text(
                 locProvider.formatAmount(savingsGoalAmount),
                 style: TextStyle(
-                  color: Colors.black.withValues(alpha: 0.3),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontSize: 11.sp,
                 ),
               ),
@@ -320,7 +342,7 @@ class _CardContent extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: (groupAmount / savingsGoalAmount).clamp(0.0, 1.0),
                   backgroundColor: ThemeColors.subtitle,
-                  valueColor: AlwaysStoppedAnimation<Color>(groupColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
                   minHeight: 4.h,
                 ),
               ),
