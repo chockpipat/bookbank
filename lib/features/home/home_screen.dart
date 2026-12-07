@@ -434,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   'Urgent Items',
                                   style: TextStyle(
                                     fontSize: 12.sp,
-                                    color: theme.colorScheme.surface,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
 
@@ -501,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               loc.cashBox,
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: theme.colorScheme.surface,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                             SizedBox(height: 8.h),
@@ -533,7 +533,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   loc.group,
                                   style: TextStyle(
                                     fontSize: 12.sp,
-                                    color: theme.colorScheme.surface,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
 

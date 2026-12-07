@@ -68,20 +68,32 @@ class AppTheme {
     return ThemeData(
       // fontFamily: 'ADLaMDisplay',
       useMaterial3: true,
-      scaffoldBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: AppColors.white,
       colorScheme: ColorScheme.light(
+        // ─── Surface / Card ───
+        surface: ThemeColors.cardLightTheme, // พื้นหลังของ card && panel
         surfaceContainerHighest: AppColors.white,
-        surfaceDim: AppColors.grey,
-        outlineVariant: AppColors.grey,
-        outline: AppColors.black.withValues(alpha: 0.5),
-        surfaceBright: AppColors.charcoal,
         surfaceContainer: AppColors.grey,
+        surfaceDim: AppColors.grey,
+        surfaceBright: AppColors.white,
 
-        surface: Colors.black, // สีข้อความ
-        primary: ThemeColors.mainColor, // สีหลักของแอป
-        onPrimary: Colors.white, // สีข้อความบนสีหลัก
-        secondary: ThemeColors.cardLightTheme, // สีพื้นหลังของ card
-        primaryContainer: ThemeColors.backgroundOnMainColor, // สีพื้นหลังบนสีหลัก
+        // ─── Text & Icons ───
+        onSurface: AppColors.black, // สีข้อความหลัก
+        onSurfaceVariant: AppColors.mediumGrey,
+
+        // ─── Primary (สีหลักของแอป) ───
+        primary: ThemeColors.mainColor,
+        onPrimary: AppColors.white,
+        primaryContainer: ThemeColors.backgroundOnMainColor,
+        onPrimaryContainer: AppColors.white,
+
+        // ─── Secondary (พื้นหลังปุ่ม menu / icon button) ───
+        secondary: ThemeColors.cardLightTheme,
+        onSecondary: AppColors.black,
+
+        // ─── Border ───
+        outlineVariant: ThemeColors.subtitle,
+        outline: AppColors.black.withValues(alpha: 0.5),
       ),
     );
   }
@@ -90,20 +102,32 @@ class AppTheme {
     return ThemeData(
       // fontFamily: 'ADLaMDisplay',
       useMaterial3: true,
-      scaffoldBackgroundColor: Colors.black,
+      scaffoldBackgroundColor: AppColors.black,
       colorScheme: ColorScheme.dark(
-        surfaceContainerHighest: AppColors.white,
+        // ─── Surface / Card ───
+        surface: ThemeColors.cardDarkTheme, // พื้นหลังของ card && panel
+        surfaceContainerHighest: AppColors.charcoal,
+        surfaceContainer: AppColors.card,
         surfaceDim: AppColors.mediumGrey, // background in card
-        outlineVariant: AppColors.black, // border card
-        outline: AppColors.mediumGrey, // line && description
         surfaceBright: AppColors.charcoal, // navigation bar
-        surfaceContainer: AppColors.card, // card
 
-        surface: Colors.white, // สีข้อความ
-        primary: ThemeColors.mainColor, // สีหลักของแอป
-        onPrimary: Colors.white, // สีข้อความบนสีหลัก
-        secondary: ThemeColors.cardDarkTheme, // สีพื้นหลังของ card
-        primaryContainer: ThemeColors.backgroundOnMainColor, // สีพื้นหลังบนสีหลัก
+        // ─── Text & Icons ───
+        onSurface: AppColors.white, // สีข้อความหลัก
+        onSurfaceVariant: AppColors.grey,
+
+        // ─── Primary (สีหลักของแอป) ───
+        primary: ThemeColors.mainColor,
+        onPrimary: AppColors.white,
+        primaryContainer: ThemeColors.backgroundOnMainColor,
+        onPrimaryContainer: AppColors.white,
+
+        // ─── Secondary (พื้นหลังปุ่ม menu / icon button) ───
+        secondary: ThemeColors.cardDarkTheme,
+        onSecondary: AppColors.white,
+
+        // ─── Border ───
+        outlineVariant: const Color(0xFF333333), // border card
+        outline: AppColors.mediumGrey, // line && description
       ),
     );
   }
