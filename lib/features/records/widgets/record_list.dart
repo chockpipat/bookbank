@@ -242,9 +242,7 @@ class _RecordListItemState extends State<RecordListItem> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14.r),
                           color: widget.isSelected
-                              ? theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.1,
-                                )
+                              ? theme.colorScheme.outline.withValues(alpha: 0.2)
                               : theme.colorScheme.surface,
                         ),
                         child: Padding(
@@ -321,6 +319,7 @@ class _RecordListItemState extends State<RecordListItem> {
                                           ),
                                           style: TextStyle(
                                             fontSize: 14.sp,
+                                            fontWeight: FontWeight.bold,
                                             color: theme.colorScheme.onSurface,
                                           ),
                                         ),
@@ -380,7 +379,7 @@ class _RecordListItemState extends State<RecordListItem> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceDim,
+        color: theme.colorScheme.outline.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(50.r),
       ),
       child: Flexible(

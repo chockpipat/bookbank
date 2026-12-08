@@ -39,10 +39,10 @@ class WalletPositionButton extends StatelessWidget {
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: isSelected
-            ? theme.colorScheme.onSurface
+            ? theme.colorScheme.primary
             : theme.colorScheme.surface,
         foregroundColor: isSelected
-            ? theme.colorScheme.surface
+            ? theme.colorScheme.onPrimary
             : theme.colorScheme.onSurface,
         minimumSize: Size(double.infinity, 50.h),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7.r)),

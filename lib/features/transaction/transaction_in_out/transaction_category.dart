@@ -160,13 +160,10 @@ class _TransactionCategoryState extends State<TransactionCategory> {
                 spacing: 8.w,
                 runSpacing: 8.h,
                 children: groups.map((group) {
-                  final color = group.colorValue != 0
-                      ? Color(group.colorValue)
-                      : theme.colorScheme.primary;
                   return _CategoryButton(
                     categoryName: group.groupName,
                     icon: _getIconFromCodePoint(group.iconCodePoint),
-                    color: color,
+                    color: theme.colorScheme.primary,
                     isSelected: _selectedCategory == group.groupId,
                     onPressed: () => _toggleCategory(group.groupId),
                   );

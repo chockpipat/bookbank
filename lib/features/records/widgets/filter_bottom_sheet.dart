@@ -36,15 +36,16 @@ void showRecordFilterSheet(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: theme.colorScheme.onSurface,
+      selectedColor: theme.colorScheme.primary,
       backgroundColor: theme.colorScheme.surface,
-      side: BorderSide(color: theme.colorScheme.outline),
+      side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
       labelStyle: TextStyle(
         fontSize: 12.sp,
         color: selected
-            ? theme.colorScheme.surface
+            ? theme.colorScheme.onPrimary
             : theme.colorScheme.onSurface,
       ),
+      checkmarkColor: theme.colorScheme.onPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7.r)),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
     );
@@ -73,7 +74,7 @@ void showRecordFilterSheet(
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: theme.colorScheme.surface,
+    backgroundColor: theme.scaffoldBackgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
     ),

@@ -20,8 +20,8 @@ class MenuItems extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          height: 60.h,
-          width: 70.w,
+          height: 70.h,
+          width: 75.w,
           child: FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
@@ -35,13 +35,13 @@ class MenuItems extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: theme.colorScheme.onSurface),
+                Icon(icon, color: theme.colorScheme.onSurface, size: 16.sp),
                 SizedBox(height: 4.h),
 
                 Text(
                   late,
                   style: TextStyle(
-                    fontSize: 10.sp,
+                    fontSize: 11.sp,
                     color: theme.colorScheme.onSurface,
                   ),
                 ),

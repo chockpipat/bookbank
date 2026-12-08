@@ -82,8 +82,8 @@ class AppTheme {
         onSurfaceVariant: AppColors.mediumGrey,
 
         // ─── Primary (สีหลักของแอป) ───
-        primary: ThemeColors.mainColor,
-        onPrimary: AppColors.white,
+        primary: ThemeColors.mainColor, // สีหลัก
+        onPrimary: AppColors.white, // สีขาว ไม่เปลี่ยน
         primaryContainer: ThemeColors.backgroundOnMainColor,
         onPrimaryContainer: AppColors.white,
 

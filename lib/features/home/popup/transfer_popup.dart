@@ -130,17 +130,14 @@ class _TransferPopupState extends State<TransferPopup>
         child: Container(
           padding: EdgeInsets.all(20.r),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: theme.scaffoldBackgroundColor,
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(color: theme.colorScheme.outline),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                loc.transferTitle,
-                style: TextStyle(fontSize: AppSize.sm.sp),
-              ),
+              Text(loc.transferTitle, style: TextStyle(fontSize: 12.sp)),
               SizedBox(height: 20.h),
 
               // ────────── Source → Target visual ──────────
@@ -149,9 +146,10 @@ class _TransferPopupState extends State<TransferPopup>
                 children: [
                   _GroupChip(
                     name: widget.sourceGroupName,
-                    color: widget.sourceGroupColor,
-                    icon: widget.sourceGroupIcon,
+                    imageUrl: 'lib/core/images/test.jpeg',
+                    icon: null,
                   ),
+
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12.w),
                     child: Column(
@@ -176,8 +174,8 @@ class _TransferPopupState extends State<TransferPopup>
 
                   _GroupChip(
                     name: widget.targetGroupName,
-                    color: widget.targetGroupColor,
-                    icon: widget.targetGroupIcon,
+                    imageUrl: 'lib/core/images/test.jpeg',
+                    icon: null,
                   ),
                 ],
               ),
@@ -188,10 +186,10 @@ class _TransferPopupState extends State<TransferPopup>
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
                 decoration: BoxDecoration(
-                  color: widget.sourceGroupColor.withValues(alpha: 0.08),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(7.r),
                   border: Border.all(
-                    color: widget.sourceGroupColor.withValues(alpha: 0.3),
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -199,14 +197,14 @@ class _TransferPopupState extends State<TransferPopup>
                     Icon(
                       Icons.account_balance_wallet_outlined,
                       size: 16.sp,
-                      color: widget.sourceGroupColor,
+                      color: theme.colorScheme.primary,
                     ),
                     SizedBox(width: 8.w),
 
                     Text(
                       '${loc.transferRemaining} ',
                       style: TextStyle(
-                        fontSize: AppSize.xs.sp,
+                        fontSize: 11.sp,
                         color: theme.colorScheme.outline,
                       ),
                     ),
@@ -214,9 +212,9 @@ class _TransferPopupState extends State<TransferPopup>
                     Text(
                       locProvider.formatAmount(widget.sourceGroupAmount),
                       style: TextStyle(
-                        fontSize: AppSize.xs.sp,
+                        fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
-                        color: widget.sourceGroupColor,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
                   ],
@@ -236,17 +234,24 @@ class _TransferPopupState extends State<TransferPopup>
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
 
-                style: TextStyle(fontSize: AppSize.sm.sp),
+                style: TextStyle(fontSize: 12.sp),
                 decoration: InputDecoration(
                   hintText: '0.00',
                   hintStyle: TextStyle(
                     color: theme.colorScheme.outline,
-                    fontSize: AppSize.sm.sp,
+                    fontSize: 12.sp,
                   ),
-                  prefixText: locProvider.currencySymbol,
-                  prefixStyle: TextStyle(
-                    fontSize: AppSize.l.sp,
-                    color: theme.colorScheme.outline,
+                  prefixIcon: SizedBox(
+                    width: 24.w,
+                    child: Center(
+                      child: Text(
+                        locProvider.currencySymbol,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
                   errorText: _errorText,
                   errorStyle: TextStyle(fontSize: AppSize.xs.sp),
@@ -255,7 +260,7 @@ class _TransferPopupState extends State<TransferPopup>
                     borderSide: BorderSide(color: Colors.red, width: 2),
                   ),
                   filled: true,
-                  fillColor: theme.colorScheme.outline.withValues(alpha: 0.15),
+                  fillColor: theme.colorScheme.surface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(7.r),
                     borderSide: BorderSide.none,
@@ -263,7 +268,7 @@ class _TransferPopupState extends State<TransferPopup>
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(7.r),
                     borderSide: BorderSide(
-                      color: widget.sourceGroupColor,
+                      color: theme.colorScheme.primary,
                       width: 2,
                     ),
                   ),
@@ -288,11 +293,13 @@ class _TransferPopupState extends State<TransferPopup>
                     FilledButton.icon(
                       onPressed: () => _applyAmount(_latestAmount!),
                       style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.outline.withValues(
-                          alpha: 0.15,
-                        ),
+                        backgroundColor: theme.colorScheme.surface,
                         foregroundColor: theme.colorScheme.onSurface,
-                        side: BorderSide(color: theme.colorScheme.outline),
+                        side: BorderSide(
+                          color: theme.colorScheme.outline.withValues(
+                            alpha: 0.1,
+                          ),
+                        ),
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         visualDensity: VisualDensity.compact,
                       ),
@@ -309,11 +316,11 @@ class _TransferPopupState extends State<TransferPopup>
                   FilledButton.icon(
                     onPressed: () => _applyAmount(widget.sourceGroupAmount),
                     style: FilledButton.styleFrom(
-                      backgroundColor: theme.colorScheme.outline.withValues(
-                        alpha: 0.15,
-                      ),
+                      backgroundColor: theme.colorScheme.surface,
                       foregroundColor: theme.colorScheme.onSurface,
-                      side: BorderSide(color: theme.colorScheme.outline),
+                      side: BorderSide(
+                        color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                      ),
                       padding: EdgeInsets.symmetric(horizontal: 10.w),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -335,7 +342,7 @@ class _TransferPopupState extends State<TransferPopup>
                   child: ElevatedButton(
                     onPressed: _validate,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: widget.sourceGroupColor,
+                      backgroundColor: theme.colorScheme.primary,
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                       elevation: 0,
@@ -386,14 +393,10 @@ class _TransferPopupState extends State<TransferPopup>
 
 class _GroupChip extends StatelessWidget {
   final String name;
-  final Color color;
-  final IconData icon;
+  final IconData? icon;
+  final String? imageUrl;
 
-  const _GroupChip({
-    required this.name,
-    required this.color,
-    required this.icon,
-  });
+  const _GroupChip({required this.name, this.icon, this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -404,10 +407,21 @@ class _GroupChip extends StatelessWidget {
           height: 50.h,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7.r),
-            border: Border.all(color: color),
-            color: color.withValues(alpha: 0.15),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.onSurface,
+              width: 2,
+            ),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+            image: imageUrl != null
+                ? DecorationImage(
+                    image: AssetImage(imageUrl!),
+                    fit: BoxFit.cover,
+                  )
+                : null,
           ),
-          child: Icon(icon, color: color, size: 24.sp),
+          child: icon != null
+              ? Icon(icon, color: Theme.of(context).colorScheme.primary)
+              : null,
         ),
         SizedBox(height: 6.h),
 

@@ -9,10 +9,7 @@ import 'package:tangrao/core/theme/app_theme.dart';
 class DashboardSummary extends StatefulWidget {
   final double totalBalance;
 
-  const DashboardSummary({
-    super.key,
-    required this.totalBalance,
-  });
+  const DashboardSummary({super.key, required this.totalBalance});
 
   @override
   State<DashboardSummary> createState() => _DashboardSummaryState();
@@ -117,7 +114,9 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Valid today : ${locProvider.formatAmount(widget.totalBalance)}',
+                            isBalanceVisible
+                                ? 'Valid today : ${locProvider.formatAmount(widget.totalBalance)}'
+                                : 'Valid today : ******',
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: Colors.white,
@@ -156,14 +155,16 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                LucideIcons.trendingUp,
+                                isBalanceVisible
+                                    ? LucideIcons.trendingUp
+                                    : null,
                                 color: Colors.white,
                                 size: 12.sp,
                               ),
                               SizedBox(width: 8.w),
 
                               Text(
-                                '12.1%',
+                                isBalanceVisible ? '12.1%' : '***',
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: Colors.white,

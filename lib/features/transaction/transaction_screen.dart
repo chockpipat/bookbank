@@ -267,7 +267,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
               width: 35.w,
               height: 35.h,
               decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface,
+                color: theme.colorScheme.primary,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Icon(
@@ -567,8 +567,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 FilledButton(
                   onPressed: _saveTransaction,
                   style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.onSurface,
-                    foregroundColor: theme.colorScheme.surface,
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
                     minimumSize: Size(double.infinity, 50.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(7),
@@ -611,7 +611,7 @@ class _TransferWalletLabel extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: isSelected
-              ? theme.colorScheme.onSurface
+              ? theme.colorScheme.primary
               : theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(7.r),
         ),
@@ -620,7 +620,7 @@ class _TransferWalletLabel extends StatelessWidget {
           style: TextStyle(
             fontSize: 16.sp,
             color: isSelected
-                ? theme.colorScheme.surface
+                ? theme.colorScheme.onPrimary
                 : theme.colorScheme.onSurface,
           ),
         ),

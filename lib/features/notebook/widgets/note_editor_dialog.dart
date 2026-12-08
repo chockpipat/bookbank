@@ -489,7 +489,7 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
                             height: 24.h,
                             child: CircularProgressIndicator(
                               color: theme.colorScheme.onPrimary,
-                              strokeWidth: 2,
+                              strokeWidth: 2.h,
                             ),
                           )
                         : Text(
