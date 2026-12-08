@@ -53,10 +53,18 @@ class _SelectDateTimeState extends State<SelectDateTime> {
     final loc = locProvider.loc;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      title: Text(loc.selectDateTime, style: TextStyle(fontSize: 16.sp)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+      title: Text(
+        loc.selectDateTime,
+        style: TextStyle(
+          fontSize: 16.sp,
+          color: Theme.of(context).colorScheme.onPrimary,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      backgroundColor: Theme.of(context).colorScheme.primary,
       content: SizedBox(
-        width: 350,
+        width: 400.w,
         child: CupertinoCalendar(
           minimumDateTime: DateTime.now().subtract(const Duration(days: 365)),
           maximumDateTime: DateTime.now().add(const Duration(days: 365)),
@@ -64,7 +72,7 @@ class _SelectDateTimeState extends State<SelectDateTime> {
           currentDateTime: DateTime.now(),
           timeLabel: loc.time,
           mode: CupertinoCalendarMode.dateTime,
-          mainColor: Theme.of(context).colorScheme.surfaceContainer,
+          mainColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.3),
           onDateTimeChanged: (dateTime) {
             setState(() {
               _selectedDateTime = dateTime;
@@ -78,7 +86,7 @@ class _SelectDateTimeState extends State<SelectDateTime> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
             minimumSize: Size(80.w, 50.h),
           ),
           child: Text(loc.cancel),
@@ -93,8 +101,8 @@ class _SelectDateTimeState extends State<SelectDateTime> {
             Navigator.pop(context);
           },
           style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.onSurface,
-            foregroundColor: Theme.of(context).colorScheme.surface,
+            backgroundColor: Theme.of(context).colorScheme.onPrimary,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.r),
             ),

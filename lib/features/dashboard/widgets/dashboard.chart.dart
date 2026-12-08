@@ -37,13 +37,11 @@ class DashboardChart extends StatefulWidget {
 class _DateRangeButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String? label;
-  final bool isEmpty;
   final bool isSelected;
 
   const _DateRangeButton({
     required this.onPressed,
     this.label,
-    this.isEmpty = false,
     this.isSelected = false,
   });
 
@@ -57,18 +55,19 @@ class _DateRangeButton extends StatelessWidget {
         onPressed: onPressed,
         style: IconButton.styleFrom(
           backgroundColor: isSelected
-              ? theme.colorScheme.onSurface
+              ? theme.colorScheme.primary
               : theme.colorScheme.surfaceContainer,
           foregroundColor: isSelected
               ? theme.colorScheme.surface
               : theme.colorScheme.onSurface,
         ),
-        icon: isEmpty
+        icon: label == null
             ? Icon(LucideIcons.calendar, size: 18.w)
             : Text(
                 label ?? '',
                 style: TextStyle(
-                  fontSize: 13.sp,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.bold,
                   color: isSelected
                       ? theme.colorScheme.surfaceContainer
                       : theme.colorScheme.onSurfaceVariant,
@@ -796,34 +795,41 @@ class _DashboardChartState extends State<DashboardChart> {
                 width: 35.w,
                 height: 35.h,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainer,
+                  color: theme.colorScheme.primary,
                   borderRadius: BorderRadius.circular(50.r),
                 ),
                 child: Icon(
-                  Icons.bar_chart,
-                  color: theme.colorScheme.onSurface,
+                  LucideIcons.chartNoAxesCombined,
+                  color: theme.colorScheme.onPrimary,
+                  size: 16.sp,
                 ),
               ),
               SizedBox(width: 12.w),
 
               // ────────── Title and subtitle ──────────
-              // Column(
-              //   crossAxisAlignment: CrossAxisAlignment.start,
-              //   children: [
-              //     Text(loc.charts, style: TextStyle(fontSize: 12.sp)),
-              //     Text(
-              //       _mode == DashboardPickMode.day
-              //           ? loc.chartDay
-              //           : _mode == DashboardPickMode.month
-              //           ? loc.chartMonth
-              //           : loc.chartYear,
-              //       style: TextStyle(
-              //         fontSize: 12.sp,
-              //         color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-              //       ),
-              //     ),
-              //   ],
-              // ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    loc.charts,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    _mode == DashboardPickMode.day
+                        ? loc.chartDay
+                        : _mode == DashboardPickMode.month
+                        ? loc.chartMonth
+                        : loc.chartYear,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ],
+              ),
               const Spacer(),
 
               // ────────── Date range buttons ──────────
@@ -846,8 +852,6 @@ class _DashboardChartState extends State<DashboardChart> {
                     isSelected: _mode == DashboardPickMode.year,
                     onPressed: () => _onModeChanged(DashboardPickMode.year),
                   ),
-
-                  _DateRangeButton(isEmpty: true, onPressed: _openPicker),
                 ],
               ),
             ],
@@ -898,23 +902,31 @@ class _DashboardChartState extends State<DashboardChart> {
 
                 // ────────── Chart ──────────
                 _buildChart(rangeTx),
-                SizedBox(height: 4.h),
+                SizedBox(height: 12.h),
 
                 // ────────── Date range ──────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(
-                      _rangeLabel,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12.sp,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.5,
+                    FilledButton.icon(
+                      onPressed: () {
+                        _openPicker();
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.surface,
+                        foregroundColor: theme.colorScheme.onSurface,
+                      ),
+                      icon: Icon(LucideIcons.calendarDays, size: 18.sp),
+                      label: Text(
+                        _rangeLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 12.sp,
                         ),
                       ),
                     ),
                   ],
                 ),
+                SizedBox(height: 8.h),
               ],
             ),
           ),

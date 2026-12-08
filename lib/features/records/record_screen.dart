@@ -402,7 +402,7 @@ class _RecordScreenState extends State<RecordScreen> {
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(50.r),
-                          color: theme.colorScheme.onSurface,
+                          color: theme.colorScheme.primary,
                         ),
                         child: Row(
                           children: [

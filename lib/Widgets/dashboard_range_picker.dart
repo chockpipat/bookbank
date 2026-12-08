@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 // ────────── Cupertino calendar picker ──────────
@@ -139,6 +140,15 @@ class _DashboardRangePickerDialogState
     Navigator.pop(context, DashboardPickedRange(start: start, end: end));
   }
 
+  void _toggleRange(bool value) {
+    setState(() {
+      _isRange = value;
+      if (value) {
+        _to = _from;
+      }
+    });
+  }
+
   // ────────── Day pickers ──────────
   Widget _dayCalendar(
     DateTime value,
@@ -154,7 +164,7 @@ class _DashboardRangePickerDialogState
       initialDateTime: value,
       currentDateTime: DateTime.now(),
       mode: CupertinoCalendarMode.date,
-      mainColor: theme.colorScheme.primary,
+      mainColor: theme.colorScheme.onPrimary.withValues(alpha: 0.3),
       selectableDayPredicate: isEnd
           ? (date) {
               final d = DateTime(date.year, date.month, date.day);
@@ -193,6 +203,7 @@ class _DashboardRangePickerDialogState
   // ────────── Year picker ──────────
   Widget _yearPicker() {
     final selectedIndex = (_from.year - _minYear).clamp(0, _maxYear - _minYear);
+    final theme = Theme.of(context);
 
     return SizedBox(
       height: 216.h,
@@ -212,7 +223,10 @@ class _DashboardRangePickerDialogState
           return Center(
             child: Text(
               '${_minYear + index}',
-              style: TextStyle(fontSize: 18.sp),
+              style: TextStyle(
+                fontSize: 18.sp,
+                color: theme.colorScheme.onPrimary,
+              ),
             ),
           );
         },
@@ -230,7 +244,26 @@ class _DashboardRangePickerDialogState
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      title: Text(_title, style: TextStyle(fontSize: 16.sp)),
+      backgroundColor: theme.colorScheme.primary,
+      title: Row(
+        children: [
+          Icon(
+            LucideIcons.calendarDays,
+            size: 20.sp,
+            color: theme.colorScheme.onPrimary,
+          ),
+          SizedBox(width: 8.w),
+
+          Text(
+            _title,
+            style: TextStyle(
+              fontSize: 16.sp,
+              color: theme.colorScheme.onPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
       content: SizedBox(
         width: dialogWidth,
         child: SingleChildScrollView(
@@ -239,18 +272,36 @@ class _DashboardRangePickerDialogState
             children: [
               // ────────── Range switch (day & month only) ──────────
               if (_mode != DashboardPickMode.year)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(loc.dateRange, style: TextStyle(fontSize: 14.sp)),
-                  value: _isRange,
-                  onChanged: (value) {
-                    setState(() {
-                      _isRange = value;
-                      if (value) {
-                        _to = _from;
-                      }
-                    });
-                  },
+                MergeSemantics(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(
+                      loc.dateRange,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                    trailing: SizedBox(
+                      width: 48,
+                      height: 32,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: ExcludeFocus(
+                          child: Switch(
+                            value: _isRange,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            activeThumbColor: theme.colorScheme.onPrimary
+                                .withValues(alpha: 0.1),
+                            onChanged: _toggleRange,
+                          ),
+                        ),
+                      ),
+                    ),
+                    onTap: () => _toggleRange(!_isRange),
+                  ),
                 ),
 
               // ────────── Pickers ──────────
@@ -294,8 +345,8 @@ class _DashboardRangePickerDialogState
         TextButton(
           onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(
-            foregroundColor: theme.colorScheme.onSurface,
-            minimumSize: Size(80.w, 50.h),
+            foregroundColor: theme.colorScheme.onPrimary,
+            minimumSize: Size(80.w, 45.h),
           ),
           child: Text(loc.cancel),
         ),
@@ -304,12 +355,12 @@ class _DashboardRangePickerDialogState
         FilledButton(
           onPressed: _confirm,
           style: FilledButton.styleFrom(
-            backgroundColor: theme.colorScheme.onSurface,
-            foregroundColor: theme.colorScheme.surface,
+            backgroundColor: theme.colorScheme.onPrimary,
+            foregroundColor: theme.colorScheme.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.r),
             ),
-            minimumSize: Size(80.w, 50.h),
+            minimumSize: Size(80.w, 45.h),
           ),
           child: Text(loc.confirm),
         ),
@@ -328,7 +379,7 @@ class _DashboardRangePickerDialogState
             fontSize: 12.sp,
             color: Theme.of(
               context,
-            ).colorScheme.onSurface.withValues(alpha: 0.6),
+            ).colorScheme.onPrimary.withValues(alpha: 0.6),
           ),
         ),
       ),
