@@ -144,6 +144,7 @@ class AppLocalizations {
       'bank_transaction_notifications': 'Bank transaction notifications',
       'notifications_from_logs': 'Record notification',
       'off': 'Off',
+      'manage': 'Manage',
 
       // Slip scan
       'scan_images': 'Scan slips',
@@ -393,6 +394,7 @@ If you have any questions about this privacy policy, please contact the develope
       'bank_transaction_notifications': 'การแจ้งเตือนธุรกรรมธนาคาร',
       'notifications_from_logs': 'แจ้งเตือนจากบันทึก',
       'off': 'ปิด',
+      'manage': 'จัดการ',
 
       // Slip scan
       'scan_images': 'สแกนสลิป',
@@ -641,6 +643,7 @@ If you have any questions about this privacy policy, please contact the develope
       'bank_transaction_notifications': '银行交易通知',
       'notifications_from_logs': '记录通知',
       'off': '关闭',
+      'manage': '管理',
 
       // Slip scan
       'scan_images': '扫描小票',
@@ -893,6 +896,7 @@ If you have any questions about this privacy policy, please contact the develope
       translate('bank_transaction_notifications');
   String get notificationsFromLogs => translate('notifications_from_logs');
   String get off => translate('off');
+  String get manage => translate('manage');
 
   // Slip scan
   String get scanImages => translate('scan_images');

@@ -372,8 +372,8 @@ class _NoteBookScreenState extends State<NoteBookScreen> {
         child: IconButton(
           onPressed: () => NoteEditorDialog.show(context),
           style: IconButton.styleFrom(
-            backgroundColor: theme.colorScheme.onSurface,
-            foregroundColor: theme.scaffoldBackgroundColor,
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
             minimumSize: Size(46.w, 46.h),
           ),
           icon: Icon(Icons.add, size: 24.sp),

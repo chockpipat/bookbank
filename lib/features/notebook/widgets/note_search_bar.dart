@@ -58,7 +58,7 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? theme.colorScheme.onSurface
+                        ? theme.colorScheme.primary
                         : theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(50.r),
                     border: Border.all(color: theme.colorScheme.outlineVariant),
@@ -69,7 +69,7 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: isSelected
-                            ? theme.scaffoldBackgroundColor
+                            ? theme.colorScheme.onPrimary
                             : theme.colorScheme.onSurface,
                       ),
                     ),

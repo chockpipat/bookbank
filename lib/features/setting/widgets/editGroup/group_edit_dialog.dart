@@ -198,6 +198,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                 border: Border.all(color: theme.colorScheme.outline),
               ),
               child: TextFormField(
+                controller: _nameController,
                 style: TextStyle(fontSize: 12.sp, height: 2.5),
                 keyboardType: TextInputType.text,
                 decoration: InputDecoration(
@@ -317,15 +318,13 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                         _savingsGoalEnabled = value;
                       });
                     },
-                    activeThumbColor: theme.colorScheme.onSurface.withValues(
-                      alpha: 0.5,
-                    ),
+                    activeThumbColor: theme.colorScheme.primary,
                     inactiveTrackColor: theme.colorScheme.surface,
                     trackOutlineColor: WidgetStateProperty.all(
-                      theme.colorScheme.onSurfaceVariant,
+                      theme.colorScheme.primary,
                     ),
                     thumbColor: WidgetStateProperty.all(
-                      theme.colorScheme.onSurfaceVariant,
+                      theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -391,7 +390,8 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
               child: ElevatedButton(
                 onPressed: _saveSettings,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.onSurface,
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -400,7 +400,6 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                 child: Text(
                   loc.save,
                   style: TextStyle(
-                    color: theme.colorScheme.onPrimary,
                     fontSize: 14.sp,
                   ),
                 ),

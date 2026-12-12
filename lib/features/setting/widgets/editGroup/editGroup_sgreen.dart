@@ -211,8 +211,8 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: _addGroup,
-        backgroundColor: theme.colorScheme.onSurface,
-        foregroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
         child: Icon(LucideIcons.plus, size: 24.sp),
       ),
     );

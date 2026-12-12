@@ -10,6 +10,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widgets ──────────
+import 'package:tangrao/features/setting/widgets/urgentItems_manage/urgentItems_manage_screen.dart';
 import 'package:tangrao/Widgets/header/header.dart';
 import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
 import 'package:tangrao/features/home/widgets/cash_box.dart';
@@ -438,13 +439,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
 
+                                // Manage button
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) =>
-                                            const EditGroupSgreen(),
+                                            const UrgentItemsManageScreen(),
                                       ),
                                     );
                                   },
@@ -457,7 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
-                                    'Manage urgent Items',
+                                    loc.manage,
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       color: theme.colorScheme.primary,
@@ -506,6 +508,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             SizedBox(height: 8.h),
 
+                            // Unallocated Summary
                             UnallocatedSummary(
                               unallocatedAmount: _unallocatedAmount,
 
@@ -557,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
-                                    loc.editGroup,
+                                    loc.manage,
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       color: theme.colorScheme.primary,
@@ -608,6 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     SizedBox(height: 50.h),
 
+                                    // Empty State Icon
                                     Container(
                                       width: 60.w,
                                       height: 60.h,
@@ -637,6 +641,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     SizedBox(height: 12.h),
 
+                                    // Add Category Button
                                     FilledButton.icon(
                                       onPressed: () {
                                         Navigator.push(

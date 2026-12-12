@@ -283,7 +283,7 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(7.r),
                       borderSide: BorderSide(
-                        color: theme.colorScheme.outline,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
                         width: 1.5,
                       ),
                     ),
@@ -339,7 +339,7 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(7.r),
                       borderSide: BorderSide(
-                        color: theme.colorScheme.outline,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
                         width: 1.5,
                       ),
                     ),
@@ -400,13 +400,13 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
                         }
                       },
                       side: BorderSide.none,
-                      checkmarkColor: theme.colorScheme.onSurface,
-                      selectedColor: theme.colorScheme.onSurface.withValues(
-                        alpha: 0.2,
-                      ),
+                      checkmarkColor: theme.colorScheme.onPrimary,
+                      selectedColor: theme.colorScheme.primary,
                       labelStyle: TextStyle(
                         fontSize: 12.sp,
-                        color: theme.colorScheme.onSurface,
+                        color: isSelected
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.onSurface,
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
@@ -477,8 +477,8 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
                   child: ElevatedButton(
                     onPressed: _isSaving ? null : _saveNote,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.onSurface,
-                      foregroundColor: theme.scaffoldBackgroundColor,
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(7.r),
                       ),
