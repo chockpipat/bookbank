@@ -7,7 +7,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
 
-// ────────── Manage Quick Notes Screen ──────────
+// ────────── Main widget class ──────────
 class ManageNotesScreen extends StatefulWidget {
   const ManageNotesScreen({super.key});
 
@@ -15,6 +15,7 @@ class ManageNotesScreen extends StatefulWidget {
   State<ManageNotesScreen> createState() => _ManageNotesScreenState();
 }
 
+// ────────── Main State class ──────────
 class _ManageNotesScreenState extends State<ManageNotesScreen> {
   List<QuickNote> _notes = [];
   bool _isLoading = true;
@@ -25,6 +26,7 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
     _loadNotes();
   }
 
+  // ────────── Load notes ──────────
   Future<void> _loadNotes() async {
     try {
       final notes = await DatabaseHelper.instance.getQuickNotes();
@@ -39,48 +41,103 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
     }
   }
 
+  // ────────── Add note ──────────
   Future<void> _addNote() async {
+    final theme = Theme.of(context);
     final loc = context.read<LocalizationProvider>().loc;
     final controller = TextEditingController();
+
+    // ────────── Show dialog to add note ──────────
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        // Border
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.r),
         ),
-        title: Text(loc.addNote),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(hintText: loc.enterQuickNote),
-          onSubmitted: (_) => Navigator.pop(dialogContext, true),
+
+        // title
+        title: Text(
+          loc.addNote,
+          style: TextStyle(
+            fontSize: 16.sp,
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.bold,
+          ),
         ),
+
+        // Content
+        content: SizedBox(
+          width: 300,
+          child: Row(
+            children: [
+              Container(
+                width: 40.w,
+                height: 40.h,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(7.r),
+                  border: Border.all(
+                    color: theme.colorScheme.primary,
+                    width: 2.w, 
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  autofocus: true,
+                  decoration: InputDecoration(hintText: loc.enterQuickNote),
+                  onSubmitted: (_) => Navigator.pop(dialogContext, true),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Buttons
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(loc.cancel),
           ),
+
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(7.r),
+              ),
+              minimumSize: Size(90.w, 50.h),
+            ),
             child: Text(loc.save),
           ),
         ],
       ),
     );
 
+    // Get the text from the controller
     final text = controller.text.trim();
     controller.dispose();
+
+    // Insert the note if confirmed and text is not empty
     if (confirmed == true && text.isNotEmpty) {
       await DatabaseHelper.instance.insertQuickNote(text);
       await _loadNotes();
     }
   }
 
+  // ────────── Delete note ──────────
   Future<void> _deleteNote(int id) async {
     await DatabaseHelper.instance.deleteQuickNote(id);
     await _loadNotes();
   }
 
+  // ────────── Reorder notes ──────────
   Future<void> _onReorder(int oldIndex, int newIndex) async {
     setState(() {
       final item = _notes.removeAt(oldIndex);
@@ -95,6 +152,7 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
     final loc = context.watch<LocalizationProvider>().loc;
 
     return Scaffold(
+      // App Bar
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
         foregroundColor: theme.colorScheme.onSurface,
@@ -105,6 +163,8 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
         ),
         title: Text(loc.manageNotes, style: TextStyle(fontSize: 14.sp)),
       ),
+
+      // Body
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _notes.isEmpty
@@ -126,7 +186,7 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
                 final note = _notes[index];
                 return Container(
                   key: ValueKey(note.id),
-                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                  padding: EdgeInsets.symmetric(vertical: 4.h),
                   margin: EdgeInsets.only(bottom: 8.h),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
@@ -143,7 +203,34 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
                         ),
                       ),
                     ),
-                    title: Text(note.note, style: TextStyle(fontSize: 12.sp)),
+
+                    title: Row(
+                      children: [
+                        Container(
+                          width: 40.w,
+                          height: 40.h,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(7.r),
+                            border: Border.all(
+                              color: theme.colorScheme.onPrimary,
+                              width: 2.w,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+
+                        Text(
+                          note.note,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+
                     trailing: IconButton(
                       onPressed: () => _deleteNote(note.id!),
                       icon: Icon(
@@ -156,10 +243,12 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
                 );
               },
             ),
+
+      // ────────── Floating Action Button ──────────
       floatingActionButton: FloatingActionButton(
         onPressed: _addNote,
-        backgroundColor: theme.colorScheme.onSurface,
-        foregroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
         child: Icon(LucideIcons.plus, size: 24.sp),
       ),
     );

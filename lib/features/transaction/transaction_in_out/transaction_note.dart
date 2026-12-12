@@ -189,17 +189,19 @@ class _TransactionNoteState extends State<TransactionNote> {
                 ),
 
                 // Manage note button
-                TextButton.icon(
+                TextButton(
                   onPressed: _openManageNotes,
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.onSurface,
                     padding: EdgeInsets.zero,
                   ),
-                  label: Text(
-                    loc.manageNotes,
-                    style: TextStyle(fontSize: 12.sp),
+                  child: Text(
+                    loc.manage,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
-                  icon: Icon(LucideIcons.edit, size: 16),
                 ),
               ],
             ),

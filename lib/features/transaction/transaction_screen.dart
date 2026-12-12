@@ -564,19 +564,44 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 SizedBox(height: 18.h),
 
                 // ────────── Save Button ──────────
-                FilledButton(
-                  onPressed: _saveTransaction,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.colorScheme.onPrimary,
-                    minimumSize: Size(double.infinity, 50.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                  ),
-                  child: Text(
-                    _isTransfer ? loc.transfer : loc.save,
-                    style: TextStyle(fontSize: 14.sp),
+                SizedBox(
+                  height: 50.h,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: _saveTransaction,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            minimumSize: Size(double.infinity, 50.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                          ),
+                          child: Text(
+                            _isTransfer ? loc.transfer : loc.save,
+                            style: TextStyle(fontSize: 14.sp),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+
+                      IconButton(
+                        onPressed: () {
+                          // TODO: Add icon button functionality
+                        },
+                        icon: Icon(LucideIcons.bookmark),
+                        style: IconButton.styleFrom(
+                          backgroundColor: theme.colorScheme.surface,
+                          foregroundColor: theme.colorScheme.onSurface,
+                          minimumSize: Size(45.h, 45.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

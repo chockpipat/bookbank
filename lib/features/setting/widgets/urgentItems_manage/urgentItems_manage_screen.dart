@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:tangrao/features/setting/widgets/urgentItems_manage/urgentItems_dialog.dart';
+
 // ────────── Main Widget Class ──────────
 class UrgentItemsManageScreen extends StatefulWidget {
   const UrgentItemsManageScreen({super.key});
@@ -44,7 +46,10 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
       // ────────── Add button ──────────
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // Add new urgent item
+          showDialog(
+            context: context,
+            builder: (context) => Dialog(child: const UrgentItemsDialog()),
+          );
         },
         child: Icon(LucideIcons.plus, size: 18.sp),
       ),
