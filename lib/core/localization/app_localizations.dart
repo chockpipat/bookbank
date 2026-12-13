@@ -177,6 +177,8 @@ class AppLocalizations {
 
       // Group settings
       'icon': 'Icon',
+      'icons': 'Icons',
+      'brands': 'Brands',
       'color': 'Color',
       'enable_savings_goal': 'Enable Savings Goal',
       'savings_goal_amount': 'Savings Goal Amount',
@@ -427,6 +429,8 @@ If you have any questions about this privacy policy, please contact the develope
 
       // Group settings
       'icon': 'ไอคอน',
+      'icons': 'ไอคอนทั่วไป',
+      'brands': 'แบรนด์',
       'color': 'สี',
       'enable_savings_goal': 'เปิดใช้เป้าหมายการออม',
       'savings_goal_amount': 'จำนวนเงินเป้าหมายการออม',
@@ -674,6 +678,8 @@ If you have any questions about this privacy policy, please contact the develope
 
       // Group settings
       'icon': '图标',
+      'icons': '图标',
+      'brands': '品牌',
       'color': '颜色',
       'enable_savings_goal': '启用储蓄目标',
       'savings_goal_amount': '储蓄目标金额',
@@ -927,6 +933,8 @@ If you have any questions about this privacy policy, please contact the develope
 
   // Group settings
   String get icon => translate('icon');
+  String get icons => translate('icons');
+  String get brands => translate('brands');
   String get color => translate('color');
   String get enableSavingsGoal => translate('enable_savings_goal');
   String get savingsGoalAmount => translate('savings_goal_amount');

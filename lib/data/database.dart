@@ -102,14 +102,20 @@ class GroupSettings {
 
 // ────────── QuickNote ──────────
 class QuickNote {
-  QuickNote({this.id, required this.note, this.sortOrder = 0});
+  QuickNote({this.id, required this.note, this.sortOrder = 0, this.icon});
 
   int? id;
   String note;
   int sortOrder;
+  String? icon;
 
   Map<String, dynamic> toMap() {
-    return {'id': id, 'note': note, 'sortOrder': sortOrder};
+    return {
+      'id': id,
+      'note': note,
+      'sortOrder': sortOrder,
+      'icon': icon,
+    };
   }
 
   factory QuickNote.fromMap(Map<String, dynamic> map) {
@@ -117,6 +123,7 @@ class QuickNote {
       id: map['id'] as int?,
       note: (map['note'] as String?) ?? '',
       sortOrder: (map['sortOrder'] as int?) ?? 0,
+      icon: map['icon'] as String?,
     );
   }
 }

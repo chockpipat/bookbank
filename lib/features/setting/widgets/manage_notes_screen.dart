@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
 
 // ────────── Main widget class ──────────
 class ManageNotesScreen extends StatefulWidget {
@@ -46,11 +47,13 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
     final theme = Theme.of(context);
     final loc = context.read<LocalizationProvider>().loc;
     final controller = TextEditingController();
+    String? selectedIcon;
 
     // ────────── Show dialog to add note ──────────
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: theme.scaffoldBackgroundColor,
         // Border
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.r),
@@ -67,33 +70,52 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
         ),
 
         // Content
-        content: SizedBox(
-          width: 300,
-          child: Row(
-            children: [
-              Container(
-                width: 40.w,
-                height: 40.h,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(7.r),
-                  border: Border.all(
-                    color: theme.colorScheme.primary,
-                    width: 2.w, 
+        content: StatefulBuilder(
+          builder: (dialogContext, setDialogState) => SizedBox(
+            width: 300,
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () async {
+                    final key = await showQuickNoteIconPicker(dialogContext);
+                    if (key != null) {
+                      setDialogState(() => selectedIcon = key);
+                    }
+                  },
+                  child: Container(
+                    width: 40.w,
+                    height: 40.h,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(7.r),
+                    ),
+                    child: Center(
+                      child:
+                          buildQuickNoteIcon(
+                            selectedIcon,
+                            size: 22.sp,
+                            color: theme.colorScheme.onSurface,
+                          ) ??
+                          Icon(
+                            LucideIcons.messageCircleMore,
+                            size: 18.sp,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: 12.w),
+                SizedBox(width: 12.w),
 
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  autofocus: true,
-                  decoration: InputDecoration(hintText: loc.enterQuickNote),
-                  onSubmitted: (_) => Navigator.pop(dialogContext, true),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    autofocus: true,
+                    decoration: InputDecoration(hintText: loc.enterQuickNote),
+                    onSubmitted: (_) => Navigator.pop(dialogContext, true),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 
@@ -126,9 +148,17 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
 
     // Insert the note if confirmed and text is not empty
     if (confirmed == true && text.isNotEmpty) {
-      await DatabaseHelper.instance.insertQuickNote(text);
+      await DatabaseHelper.instance.insertQuickNote(text, icon: selectedIcon);
       await _loadNotes();
     }
+  }
+
+  // ────────── Change note icon ──────────
+  Future<void> _changeIcon(QuickNote note) async {
+    final key = await showQuickNoteIconPicker(context);
+    if (key == null || !mounted) return;
+    await DatabaseHelper.instance.updateQuickNoteIcon(note.id!, key);
+    await _loadNotes();
   }
 
   // ────────── Delete note ──────────
@@ -206,15 +236,27 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
 
                     title: Row(
                       children: [
-                        Container(
-                          width: 40.w,
-                          height: 40.h,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(7.r),
-                            border: Border.all(
-                              color: theme.colorScheme.onPrimary,
-                              width: 2.w,
+                        GestureDetector(
+                          onTap: () => _changeIcon(note),
+                          child: Container(
+                            width: 40.w,
+                            height: 40.h,
+                            decoration: BoxDecoration(
+                              color: theme.scaffoldBackgroundColor,
+                              borderRadius: BorderRadius.circular(7.r),
+                            ),
+                            child: Center(
+                              child:
+                                  buildQuickNoteIcon(
+                                    note.icon,
+                                    size: 22.sp,
+                                    color: theme.colorScheme.onSurface,
+                                  ) ??
+                                  Icon(
+                                    LucideIcons.messageCircleMore,
+                                    size: 18.sp,
+                                    color: theme.colorScheme.onSurface,
+                                  ),
                             ),
                           ),
                         ),

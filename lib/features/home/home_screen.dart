@@ -10,7 +10,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widgets ──────────
-import 'package:tangrao/features/setting/widgets/urgentItems_manage/urgentItems_manage_screen.dart';
+import 'package:tangrao/features/setting/widgets/urgentItems_manage_screen.dart';
 import 'package:tangrao/Widgets/header/header.dart';
 import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
 import 'package:tangrao/features/home/widgets/cash_box.dart';

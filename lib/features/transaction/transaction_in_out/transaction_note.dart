@@ -7,6 +7,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
 import 'package:tangrao/features/setting/widgets/manage_notes_screen.dart';
+import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
 
 // ────────── Transaction Note Widget ──────────
 class TransactionNote extends StatefulWidget {
@@ -22,10 +23,12 @@ class TransactionNote extends StatefulWidget {
 // ────────── Dropdown Note Content ──────────
 class _DropdownNoteContent extends StatelessWidget {
   final String dropdownNoteName;
+  final String? iconKey;
   final VoidCallback onNoteSelected;
 
   const _DropdownNoteContent({
     required this.dropdownNoteName,
+    this.iconKey,
     required this.onNoteSelected,
   });
 
@@ -39,9 +42,27 @@ class _DropdownNoteContent extends StatelessWidget {
         minimumSize: Size(double.infinity, 50),
         alignment: Alignment.centerLeft,
       ),
-      child: Text(
-        dropdownNoteName,
-        style: TextStyle(fontSize: 12.sp, color: theme.colorScheme.onSurface),
+      child: Row(
+        children: [
+          if (buildQuickNoteIcon(
+                iconKey,
+                size: 16.sp,
+                color: theme.colorScheme.onSurface,
+              )
+              case final icon?) ...[
+            icon,
+            SizedBox(width: 8.w),
+          ],
+          Expanded(
+            child: Text(
+              dropdownNoteName,
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -231,6 +252,7 @@ class _TransactionNoteState extends State<TransactionNote> {
                           ..._quickNotes.map(
                             (note) => _DropdownNoteContent(
                               dropdownNoteName: note.note,
+                              iconKey: note.icon,
                               onNoteSelected: () => _selectNote(note.note),
                             ),
                           ),

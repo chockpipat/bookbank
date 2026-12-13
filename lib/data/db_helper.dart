@@ -29,7 +29,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 8,
+      version: 9,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -79,7 +79,8 @@ class DatabaseHelper {
       CREATE TABLE quick_notes(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         note TEXT NOT NULL,
-        sortOrder INTEGER NOT NULL DEFAULT 0
+        sortOrder INTEGER NOT NULL DEFAULT 0,
+        icon TEXT
       )
     ''');
     await db.execute('''
@@ -151,7 +152,8 @@ class DatabaseHelper {
         CREATE TABLE IF NOT EXISTS quick_notes(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           note TEXT NOT NULL,
-          sortOrder INTEGER NOT NULL DEFAULT 0
+          sortOrder INTEGER NOT NULL DEFAULT 0,
+          icon TEXT
         )
       ''');
     }
@@ -182,6 +184,9 @@ class DatabaseHelper {
           updatedAt TEXT
         )
       ''');
+    }
+    if (oldVersion < 9) {
+      await db.execute('ALTER TABLE quick_notes ADD COLUMN icon TEXT');
     }
   }
 
@@ -337,7 +342,7 @@ class DatabaseHelper {
   }
 
   /// Insert new quick note at the end of the list
-  Future<int> insertQuickNote(String note) async {
+  Future<int> insertQuickNote(String note, {String? icon}) async {
     final db = await database;
     final existing = await getQuickNotes();
     final maxOrder = existing.fold<int>(
@@ -347,7 +352,19 @@ class DatabaseHelper {
     return await db.insert('quick_notes', {
       'note': note,
       'sortOrder': maxOrder + 1,
+      'icon': icon,
     });
+  }
+
+  /// Update the icon of an existing quick note
+  Future<int> updateQuickNoteIcon(int id, String? icon) async {
+    final db = await database;
+    return await db.update(
+      'quick_notes',
+      {'icon': icon},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// Delete quick note by id
