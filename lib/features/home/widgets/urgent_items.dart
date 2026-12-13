@@ -6,6 +6,7 @@ class UrgentItems extends StatelessWidget {
   final String amount;
   final IconData icon;
   final Color color;
+  final Widget? iconWidget;
 
   const UrgentItems({
     super.key,
@@ -13,6 +14,7 @@ class UrgentItems extends StatelessWidget {
     required this.amount,
     required this.icon,
     required this.color,
+    this.iconWidget,
   });
 
   @override
@@ -27,7 +29,7 @@ class UrgentItems extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.white, size: 20.sp),
+          iconWidget ?? Icon(icon, color: Colors.white, size: 20.sp),
           SizedBox(height: 8.h),
 
           Text(

@@ -146,6 +146,17 @@ class AppLocalizations {
       'off': 'Off',
       'manage': 'Manage',
 
+      // Urgent items
+      'urgent_items': 'Urgent Items',
+      'bookmark_saved': 'Bookmarked successfully',
+      'no_urgent_items': 'No urgent items yet',
+      'edit_urgent_item': 'Edit Urgent Item',
+      'confirm_delete_urgent':
+          'Are you sure you want to delete this urgent item?',
+      'urgent_item_deleted': 'Urgent item deleted',
+      'confirm_transaction': 'Confirm Transaction',
+      'type': 'Type',
+
       // Slip scan
       'scan_images': 'Scan slips',
       'scan_images_info':
@@ -398,6 +409,17 @@ If you have any questions about this privacy policy, please contact the develope
       'off': 'ปิด',
       'manage': 'จัดการ',
 
+      // Urgent items
+      'urgent_items': 'รายการด่วน',
+      'bookmark_saved': 'บุ๊กมาร์กสำเร็จ',
+      'no_urgent_items': 'ยังไม่มีรายการด่วน',
+      'edit_urgent_item': 'แก้ไขรายการด่วน',
+      'confirm_delete_urgent':
+          'คุณแน่ใจหรือไม่ว่าต้องการลบรายการด่วนนี้?',
+      'urgent_item_deleted': 'ลบรายการด่วนแล้ว',
+      'confirm_transaction': 'ยืนยันรายการ',
+      'type': 'ประเภท',
+
       // Slip scan
       'scan_images': 'สแกนสลิป',
       'scan_images_info':
@@ -648,6 +670,16 @@ If you have any questions about this privacy policy, please contact the develope
       'notifications_from_logs': '记录通知',
       'off': '关闭',
       'manage': '管理',
+
+      // Urgent items
+      'urgent_items': '紧急事项',
+      'bookmark_saved': '收藏成功',
+      'no_urgent_items': '暂无紧急事项',
+      'edit_urgent_item': '编辑紧急事项',
+      'confirm_delete_urgent': '确定要删除此紧急事项吗？',
+      'urgent_item_deleted': '已删除紧急事项',
+      'confirm_transaction': '确认交易',
+      'type': '类型',
 
       // Slip scan
       'scan_images': '扫描小票',
@@ -903,6 +935,16 @@ If you have any questions about this privacy policy, please contact the develope
   String get notificationsFromLogs => translate('notifications_from_logs');
   String get off => translate('off');
   String get manage => translate('manage');
+
+  // Urgent items
+  String get urgentItems => translate('urgent_items');
+  String get bookmarkSaved => translate('bookmark_saved');
+  String get noUrgentItems => translate('no_urgent_items');
+  String get editUrgentItem => translate('edit_urgent_item');
+  String get confirmDeleteUrgent => translate('confirm_delete_urgent');
+  String get urgentItemDeleted => translate('urgent_item_deleted');
+  String get confirmTransaction => translate('confirm_transaction');
+  String get type => translate('type');
 
   // Slip scan
   String get scanImages => translate('scan_images');

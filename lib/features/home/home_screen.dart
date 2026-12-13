@@ -11,6 +11,7 @@ import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/urgentItems_manage_screen.dart';
+import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
 import 'package:tangrao/Widgets/header/header.dart';
 import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
 import 'package:tangrao/features/home/widgets/cash_box.dart';
@@ -66,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasError = false;
 
   List<MyData> _transactions = [];
+  List<UrgentItem> _urgentItems = [];
   double _totalBalance = 0;
 
   // Unallocated amount
@@ -105,6 +107,195 @@ class _HomeScreenState extends State<HomeScreen> {
     return _availableIcons.firstWhere(
       (icon) => icon.codePoint == codePoint,
       orElse: () => Icons.add,
+    );
+  }
+
+  GroupSettings? _findGroupSettings(
+    List<GroupSettings> settings,
+    String groupId,
+  ) {
+    for (final s in settings) {
+      if (s.groupId == groupId) return s;
+    }
+    return null;
+  }
+
+  // ────────── Urgent item display helpers ──────────
+  String _urgentCategoryName(UrgentItem item, GroupSettings? group) {
+    final loc = context.read<LocalizationProvider>().loc;
+    if (group != null) return group.groupName;
+    return item.category == 'CashBox' ? loc.cashBox : item.category;
+  }
+
+  String _urgentTitle(UrgentItem item, GroupSettings? group) {
+    return item.note.isNotEmpty
+        ? item.note
+        : _urgentCategoryName(item, group);
+  }
+
+  String _urgentTypeLabel(UrgentItem item) {
+    final loc = context.read<LocalizationProvider>().loc;
+    return item.moneyType == 'income' ? loc.income : loc.expense;
+  }
+
+  String _urgentAccountLabel(UrgentItem item) {
+    final loc = context.read<LocalizationProvider>().loc;
+    return item.account == 'cash' ? loc.cash : loc.bank;
+  }
+
+  Color _urgentColor(UrgentItem item, GroupSettings? group) {
+    if (item.colorValue != null) return Color(item.colorValue!);
+    if (group != null) return Color(group.colorValue);
+    if (item.category == 'CashBox') return Colors.amber;
+    return item.moneyType == 'income'
+        ? Colors.green
+        : const Color.fromARGB(255, 146, 41, 0);
+  }
+
+  IconData _urgentIcon(UrgentItem item, GroupSettings? group) {
+    if (group != null) return _getIconFromCodePoint(group.iconCodePoint);
+    if (item.category == 'CashBox') return LucideIcons.box;
+    return item.moneyType == 'income'
+        ? LucideIcons.arrowDownToLine
+        : LucideIcons.arrowUpFromLine;
+  }
+
+  // ────────── Perform urgent item as a real transaction ──────────
+  Future<void> _onUrgentItemTap(UrgentItem item) async {
+    final locProvider = context.read<LocalizationProvider>();
+    final loc = locProvider.loc;
+    final group = _findGroupSettings(
+      context.read<GroupSettingsProvider>().groupSettings,
+      item.category,
+    );
+    final isIncome = item.moneyType == 'income';
+    final amountText =
+        '${isIncome ? '' : '-'}${locProvider.formatAmount(item.amount.toDouble())}';
+
+    // ────────── Confirmation popup ──────────
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+        title: Text(loc.confirmTransaction),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _urgentTitle(item, group),
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            _confirmRow(loc.amount, amountText),
+            _confirmRow(loc.type, _urgentTypeLabel(item)),
+            _confirmRow(loc.moneyPosition, _urgentAccountLabel(item)),
+            _confirmRow(loc.category, _urgentCategoryName(item, group)),
+            if (item.note.isNotEmpty) _confirmRow(loc.note, item.note),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(loc.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.primary,
+            ),
+            child: Text(loc.confirm),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    // 'CashBox' is not a real group — empty moneyGroup lands in Cash Box
+    await DatabaseHelper.instance.insertData(
+      MyData(
+        amount: item.amount,
+        moneyType: item.moneyType,
+        moneyList: item.account,
+        moneyGroup: item.category == 'CashBox' ? '' : item.category,
+        date: DateTime.now().toIso8601String().substring(0, 10),
+        title: item.note.isNotEmpty ? item.note : 'Anonymous',
+      ),
+    );
+
+    if (!mounted) return;
+
+    // ────────── Success snackbar ──────────
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20.h,
+          left: 16.w,
+          right: 16.w,
+        ),
+        backgroundColor: Colors.green,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        content: Row(
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              color: AppColors.background,
+              size: 20.sp,
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Text(
+                loc.addedSuccess,
+                style: TextStyle(
+                  color: AppColors.background,
+                  fontSize: 14.sp,
+                ),
+              ),
+            ),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    await _loadData();
+  }
+
+  Widget _confirmRow(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 3.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 90.w,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(fontSize: 13.sp),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -180,9 +371,11 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     try {
       final data = await DatabaseHelper.instance.getAllData();
+      final urgentItems = await DatabaseHelper.instance.getUrgentItems();
       if (!mounted) return;
       setState(() {
         _transactions = data;
+        _urgentItems = urgentItems;
         _calculateTotals();
         _isLoading = false;
       });
@@ -296,7 +489,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final loc = context.read<LocalizationProvider>().loc;
+    final locProvider = context.read<LocalizationProvider>();
+    final loc = locProvider.loc;
 
     return Consumer<GroupSettingsProvider>(
       builder: (context, groupProvider, child) {
@@ -368,9 +562,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ),
                                           ),
                                         )
-                                        .then((result) {
-                                          if (result == true) _loadData();
-                                        });
+                                        .then((_) => _loadData());
                                   },
                                 ),
 
@@ -387,9 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ),
                                           ),
                                         )
-                                        .then((result) {
-                                          if (result == true) _loadData();
-                                        });
+                                        .then((_) => _loadData());
                                   },
                                 ),
 
@@ -406,9 +596,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 ),
                                           ),
                                         )
-                                        .then((result) {
-                                          if (result == true) _loadData();
-                                        });
+                                        .then((_) => _loadData());
                                   },
                                 ),
 
@@ -448,7 +636,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         builder: (context) =>
                                             const UrgentItemsManageScreen(),
                                       ),
-                                    );
+                                    ).then((_) => _loadData());
                                   },
                                   style: TextButton.styleFrom(
                                     backgroundColor: Colors.transparent,
@@ -472,30 +660,67 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(height: 8.h),
 
                             // Urgent Items List
-                            SizedBox(
-                              width: double.infinity,
-                              height: 95.h,
-                              child: ListView.separated(
-                                scrollDirection: Axis.horizontal,
-                                separatorBuilder: (context, index) {
-                                  return const SizedBox(width: 12);
-                                },
-                                itemCount: 5,
-                                itemBuilder: (context, index) {
-                                  return UrgentItems(
-                                    title: 'Food',
-                                    amount: '\$ 320',
-                                    icon: LucideIcons.alertTriangle,
-                                    color: const Color.fromARGB(
-                                      255,
-                                      146,
-                                      41,
-                                      0,
+                            if (_urgentItems.isEmpty)
+                              Container(
+                                width: double.infinity,
+                                height: 95.h,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    loc.noUrgentItems,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.5),
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
+                              )
+                            else
+                              SizedBox(
+                                width: double.infinity,
+                                height: 95.h,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  separatorBuilder: (context, index) {
+                                    return const SizedBox(width: 12);
+                                  },
+                                  itemCount: _urgentItems.length,
+                                  itemBuilder: (context, index) {
+                                    final item = _urgentItems[index];
+                                    final group = _findGroupSettings(
+                                      groupSettings,
+                                      item.category,
+                                    );
+                                    final isIncome =
+                                        item.moneyType == 'income';
+                                    final amount =
+                                        '${isIncome ? '' : '-'}${locProvider.formatAmount(item.amount.toDouble())}';
+                                    final noteIcon = buildQuickNoteIcon(
+                                      item.icon,
+                                      size: 20.sp,
+                                      color: Colors.white,
+                                    );
+
+                                    return InkWell(
+                                      onTap: () => _onUrgentItemTap(item),
+                                      borderRadius: BorderRadius.circular(
+                                        8.r,
+                                      ),
+                                      child: UrgentItems(
+                                        title: _urgentTitle(item, group),
+                                        amount: amount,
+                                        icon: _urgentIcon(item, group),
+                                        color: _urgentColor(item, group),
+                                        iconWidget: noteIcon,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
                             SizedBox(height: 18.h),
 
                             // ────────── Cash Box ──────────

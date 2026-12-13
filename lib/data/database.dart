@@ -193,6 +193,83 @@ class NoteModel {
   }
 }
 
+// ────────── UrgentItem ──────────
+class UrgentItem {
+  UrgentItem({
+    this.id,
+    required this.note,
+    required this.amount,
+    required this.account,
+    required this.moneyType,
+    required this.category,
+    this.icon,
+    this.colorValue,
+    this.createdAt,
+  });
+
+  int? id;
+  String note;
+  num amount;
+  String account; // 'bank' | 'cash' (Money Position)
+  String moneyType; // 'income' | 'expense'
+  String category; // groupId or 'CashBox'
+  String? icon; // quick note icon key (e.g. 'lucide:home')
+  int? colorValue; // custom ARGB color picked in the confirm popup
+  String? createdAt;
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'note': note,
+      'amount': amount,
+      'account': account,
+      'moneyType': moneyType,
+      'category': category,
+      'icon': icon,
+      'colorValue': colorValue,
+      'createdAt': createdAt,
+    };
+  }
+
+  factory UrgentItem.fromMap(Map<String, dynamic> map) {
+    return UrgentItem(
+      id: map['id'] as int?,
+      note: (map['note'] as String?) ?? '',
+      amount: (map['amount'] as num?) ?? 0,
+      account: (map['account'] as String?) ?? 'bank',
+      moneyType: (map['moneyType'] as String?) ?? 'expense',
+      category: (map['category'] as String?) ?? 'CashBox',
+      icon: map['icon'] as String?,
+      colorValue: map['colorValue'] as int?,
+      createdAt: map['createdAt'] as String?,
+    );
+  }
+
+  UrgentItem copyWith({
+    int? id,
+    String? note,
+    num? amount,
+    String? account,
+    String? moneyType,
+    String? category,
+    String? icon,
+    int? colorValue,
+    String? createdAt,
+  }) {
+    return UrgentItem(
+      id: id ?? this.id,
+      note: note ?? this.note,
+      amount: amount ?? this.amount,
+      account: account ?? this.account,
+      moneyType: moneyType ?? this.moneyType,
+      category: category ?? this.category,
+      icon: icon ?? this.icon,
+      colorValue: colorValue ?? this.colorValue,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}
+
 // ────────── SlipScan ──────────
 class SlipScan {
   SlipScan({

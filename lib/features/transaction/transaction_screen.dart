@@ -19,6 +19,7 @@ import 'package:tangrao/features/transaction/transaction_in_out/transaction_amou
 import 'package:tangrao/features/transaction/transaction_in_out/transaction_note.dart';
 import 'package:tangrao/features/transaction/transaction_in_out/transaction_wallwt.dart';
 import 'package:tangrao/features/transaction/transaction_in_out/transaction_category.dart';
+import 'package:tangrao/features/transaction/transaction_in_out/confirm_transaction_dialog.dart';
 import 'package:tangrao/Widgets/hasError.dart';
 
 class TransactionScreen extends StatefulWidget {
@@ -198,6 +199,65 @@ class _TransactionScreenState extends State<TransactionScreen> {
       widget.existingItem == null ? loc.transferSuccess : loc.updatedSuccess,
     );
     _closeAfterSave();
+  }
+
+  // ────────── Validate, show confirmation popup, then bookmark ──────────
+  Future<void> _onBookmarkPressed() async {
+    final amount = num.tryParse(_amount);
+    if (amount == null || amount <= 0) {
+      setState(() {
+        _isErrorAmount = true;
+      });
+      return;
+    }
+
+    final result = await showDialog<ConfirmResult>(
+      context: context,
+      builder: (context) => ConfirmTransactionDialog(
+        isIncome: _isIncome,
+        amount: amount,
+        note: _note,
+        wallet: _wallet,
+        category: _category,
+        dateTime: _selectedDateTime,
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    Navigator.pop(context);
+    await _bookmarkTransaction(
+      amount,
+      iconKey: result.iconKey,
+      colorValue: result.colorValue,
+    );
+  }
+
+  // ────────── Bookmark transaction as urgent item ──────────
+  Future<void> _bookmarkTransaction(
+    num amount, {
+    String? iconKey,
+    int? colorValue,
+  }) async {
+    final loc = context.read<LocalizationProvider>().loc;
+
+    final note = _note.trim();
+
+    final item = UrgentItem(
+      note: note,
+      amount: amount,
+      account: _wallet,
+      moneyType: _isIncome ? 'income' : 'expense',
+      category: (_category == null || _category!.isEmpty)
+          ? 'CashBox'
+          : _category!,
+      icon: iconKey,
+      colorValue: colorValue,
+      createdAt: DateTime.now().toIso8601String(),
+    );
+
+    await DatabaseHelper.instance.insertUrgentItem(item);
+    if (!mounted) return;
+    _showSuccessSnackBar(loc.bookmarkSaved);
   }
 
   // ────────── Save Transaction ──────────
@@ -568,6 +628,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                   height: 50.h,
                   child: Row(
                     children: [
+                      // Save button
                       Expanded(
                         child: FilledButton(
                           onPressed: _saveTransaction,
@@ -585,22 +646,24 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 12.w),
 
-                      IconButton(
-                        onPressed: () {
-                          // TODO: Add icon button functionality
-                        },
-                        icon: Icon(LucideIcons.bookmark),
-                        style: IconButton.styleFrom(
-                          backgroundColor: theme.colorScheme.surface,
-                          foregroundColor: theme.colorScheme.onSurface,
-                          minimumSize: Size(45.h, 45.h),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(7),
+                      // Bookmark button
+                      if (!_isTransfer) ...[
+                        SizedBox(width: 12.w),
+
+                        IconButton(
+                          onPressed: _onBookmarkPressed,
+                          icon: Icon(LucideIcons.bookmark),
+                          style: IconButton.styleFrom(
+                            backgroundColor: theme.colorScheme.surface,
+                            foregroundColor: theme.colorScheme.onSurface,
+                            minimumSize: Size(45.h, 45.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(7),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

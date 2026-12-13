@@ -29,7 +29,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 12,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -81,6 +81,19 @@ class DatabaseHelper {
         note TEXT NOT NULL,
         sortOrder INTEGER NOT NULL DEFAULT 0,
         icon TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE urgent_items(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        note TEXT NOT NULL DEFAULT '',
+        amount REAL NOT NULL,
+        account TEXT NOT NULL,
+        moneyType TEXT NOT NULL,
+        category TEXT NOT NULL,
+        icon TEXT,
+        colorValue INTEGER,
+        createdAt TEXT
       )
     ''');
     await db.execute('''
@@ -187,6 +200,27 @@ class DatabaseHelper {
     }
     if (oldVersion < 9) {
       await db.execute('ALTER TABLE quick_notes ADD COLUMN icon TEXT');
+    }
+    if (oldVersion < 10) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS urgent_items(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          note TEXT NOT NULL DEFAULT '',
+          amount REAL NOT NULL,
+          account TEXT NOT NULL,
+          moneyType TEXT NOT NULL,
+          category TEXT NOT NULL,
+          createdAt TEXT
+        )
+      ''');
+    }
+    if (oldVersion < 11) {
+      await db.execute('ALTER TABLE urgent_items ADD COLUMN icon TEXT');
+    }
+    if (oldVersion < 12) {
+      await db.execute(
+        'ALTER TABLE urgent_items ADD COLUMN colorValue INTEGER',
+      );
     }
   }
 
@@ -367,6 +401,16 @@ class DatabaseHelper {
     );
   }
 
+  /// Find the icon key of the quick note matching [note], or null.
+  Future<String?> getQuickNoteIcon(String note) async {
+    final notes = await getQuickNotes();
+    final trimmed = note.trim();
+    for (final n in notes) {
+      if (n.note.trim() == trimmed) return n.icon;
+    }
+    return null;
+  }
+
   /// Delete quick note by id
   Future<int> deleteQuickNote(int id) async {
     final db = await database;
@@ -386,6 +430,46 @@ class DatabaseHelper {
       );
     }
     await batch.commit(noResult: true);
+  }
+
+  // ────────── Urgent Item Operations ──────────
+
+  /// Read all urgent items, newest first
+  Future<List<UrgentItem>> getUrgentItems() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'urgent_items',
+      orderBy: 'id DESC',
+    );
+    return maps.map((map) => UrgentItem.fromMap(map)).toList();
+  }
+
+  /// Insert new urgent item
+  Future<int> insertUrgentItem(UrgentItem item) async {
+    final db = await database;
+    return await db.insert(
+      'urgent_items',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Update urgent item by id
+  Future<int> updateUrgentItem(UrgentItem item) async {
+    final db = await database;
+    if (item.id == null) return 0;
+    return await db.update(
+      'urgent_items',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  /// Delete urgent item by id
+  Future<int> deleteUrgentItem(int id) async {
+    final db = await database;
+    return await db.delete('urgent_items', where: 'id = ?', whereArgs: [id]);
   }
 
   /// สลับสถานะปักหมุดบันทึก
