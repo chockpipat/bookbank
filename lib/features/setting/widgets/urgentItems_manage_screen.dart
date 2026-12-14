@@ -56,21 +56,25 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
     return item.category;
   }
 
+  // ────────── Get title lable ──────────
   String _titleOf(UrgentItem item) {
     if (item.note.isNotEmpty) return item.note;
     return _categoryName(item);
   }
 
+  // ────────── Get type label ──────────
   String _typeLabel(UrgentItem item) {
     final loc = context.read<LocalizationProvider>().loc;
     return item.moneyType == 'income' ? loc.income : loc.expense;
   }
 
+  // ────────── Get account label ──────────
   String _accountLabel(UrgentItem item) {
     final loc = context.read<LocalizationProvider>().loc;
     return item.account == 'cash' ? loc.cash : loc.bank;
   }
 
+  // ────────── Get color for type ──────────
   Color _typeColor(UrgentItem item) {
     if (item.colorValue != null) return Color(item.colorValue!);
     return item.moneyType == 'income'
@@ -78,12 +82,14 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
         : const Color.fromARGB(255, 146, 41, 0);
   }
 
+  // ────────── Get icon for type ──────────
   IconData _typeIcon(UrgentItem item) {
     return item.moneyType == 'income'
         ? LucideIcons.arrowDownToLine
         : LucideIcons.arrowUpFromLine;
   }
 
+  // ────────── Show snackbar ──────────
   void _showSnackBar(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -102,7 +108,9 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14.r),
+        ),
         title: Text(loc.confirmDelete),
         content: Text(loc.confirmDeleteUrgent),
         actions: [
@@ -131,10 +139,8 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
   Future<void> _showEditDialog(UrgentItem item) async {
     final updated = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => _UrgentItemEditDialog(
-        item: item,
-        groups: _groups,
-      ),
+      builder: (dialogContext) =>
+          _UrgentItemEditDialog(item: item, groups: _groups),
     );
 
     if (updated == true) {
@@ -155,10 +161,7 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
           icon: Icon(LucideIcons.chevronLeft, size: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          loc.urgentItems,
-          style: TextStyle(fontSize: 14.sp),
-        ),
+        title: Text(loc.urgentItems, style: TextStyle(fontSize: 14.sp)),
       ),
 
       // ────────── Body ──────────
@@ -179,6 +182,7 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                   SizedBox(height: 12.h),
+
                   Text(
                     loc.noUrgentItems,
                     style: TextStyle(
@@ -217,40 +221,56 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
       ),
       child: Row(
         children: [
-          // Type icon
+          // ────────── Type icon ──────────
           Container(
             width: 40.w,
             height: 40.h,
+            padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8.r),
+              color: color,
+              borderRadius: BorderRadius.circular(7.r),
             ),
             child:
                 buildQuickNoteIcon(
                   item.icon,
                   size: 20.sp,
-                  color: color,
+                  color: Colors.white,
                 ) ??
-                Icon(_typeIcon(item), color: color, size: 20.sp),
+                Icon(_typeIcon(item), color: Colors.white, size: 20.sp),
           ),
           SizedBox(width: 12.w),
 
-          // Title & details
+          // ────────── Title & details ──────────
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _titleOf(item),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      _titleOf(item),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+
+                    Text(
+                      '${item.moneyType == 'income' ? '' : '-'}${locProvider.formatAmount(item.amount.toDouble())}',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                  ],
                 ),
                 SizedBox(height: 4.h),
+
                 Text(
                   '${_typeLabel(item)} • ${_accountLabel(item)} • ${_categoryName(item)}',
                   maxLines: 1,
@@ -264,17 +284,6 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
             ),
           ),
           SizedBox(width: 8.w),
-
-          // Amount
-          Text(
-            '${item.moneyType == 'income' ? '' : '-'}${locProvider.formatAmount(item.amount.toDouble())}',
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          SizedBox(width: 4.w),
 
           // Edit button
           IconButton(
@@ -321,16 +330,13 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
 
   // ────────── Color palette (same set as group edit) ──────────
   static const List<Color> _palette = [
-    Color.fromARGB(255, 2, 140, 253),
-    Color.fromARGB(255, 5, 223, 13),
-    Color.fromARGB(255, 217, 0, 255),
-    Color.fromARGB(255, 255, 0, 85),
-    Colors.red,
-    Color.fromARGB(255, 255, 115, 0),
-    Colors.teal,
-    Colors.cyan,
-    Colors.indigo,
-    Colors.amber,
+    Color.fromARGB(255, 0, 77, 140),
+    Color.fromARGB(255, 0, 121, 4),
+    Color.fromARGB(255, 117, 0, 138),
+    Color.fromARGB(255, 130, 0, 43),
+    Color.fromARGB(255, 151, 68, 0),
+    Color.fromARGB(255, 0, 79, 22),
+    Color.fromARGB(255, 148, 146, 0),
   ];
 
   Color get _typeColor => widget.item.moneyType == 'income'
@@ -354,15 +360,14 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
 
     // Default icon follows the quick note's icon
     if (_iconKey == null) {
-      DatabaseHelper.instance
-          .getQuickNoteIcon(widget.item.note)
-          .then((key) {
-            if (!mounted || _iconKey != null) return;
-            setState(() => _iconKey = key);
-          });
+      DatabaseHelper.instance.getQuickNoteIcon(widget.item.note).then((key) {
+        if (!mounted || _iconKey != null) return;
+        setState(() => _iconKey = key);
+      });
     }
   }
 
+  // ────────── Pick icon ──────────
   Future<void> _pickIcon() async {
     final key = await showQuickNoteIconPicker(context);
     if (key != null && mounted) {
@@ -377,6 +382,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
     super.dispose();
   }
 
+  // ────────── Category label ──────────
   String _categoryLabel(String categoryId) {
     final loc = context.read<LocalizationProvider>().loc;
     if (categoryId == 'CashBox') return loc.cashBox;
@@ -386,6 +392,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
     return categoryId;
   }
 
+  // ────────── Save ──────────
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -423,6 +430,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
     for (final g in widget.groups) {
       categoryIds.add(g.groupId);
     }
+
     if (!categoryIds.contains(_category)) {
       categoryIds.add(_category);
     }
@@ -439,7 +447,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Amount
+                // ────────── Amount ──────────
                 TextFormField(
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -461,7 +469,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 ),
                 SizedBox(height: 12.h),
 
-                // Note
+                // ────────── Note ──────────
                 TextFormField(
                   controller: _noteController,
                   decoration: InputDecoration(
@@ -473,7 +481,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 ),
                 SizedBox(height: 12.h),
 
-                // Money position (account)
+                // ────────── Money position (account) ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _account,
                   decoration: InputDecoration(
@@ -492,7 +500,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 ),
                 SizedBox(height: 12.h),
 
-                // Income / Expense
+                // ────────── Income / Expense ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _moneyType,
                   decoration: InputDecoration(
@@ -502,10 +510,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                     ),
                   ),
                   items: [
-                    DropdownMenuItem(
-                      value: 'income',
-                      child: Text(loc.income),
-                    ),
+                    DropdownMenuItem(value: 'income', child: Text(loc.income)),
                     DropdownMenuItem(
                       value: 'expense',
                       child: Text(loc.expense),
@@ -517,7 +522,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 ),
                 SizedBox(height: 12.h),
 
-                // Category
+                // ────────── Category ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _category,
                   decoration: InputDecoration(
@@ -544,11 +549,9 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 SizedBox(height: 16.h),
 
                 // ────────── Icon ──────────
-                Text(
-                  loc.icon,
-                  style: TextStyle(fontSize: 12.sp),
-                ),
+                Text(loc.icon, style: TextStyle(fontSize: 12.sp)),
                 SizedBox(height: 8.h),
+
                 Builder(
                   builder: (context) {
                     final currentColor = _selectedColor ?? _typeColor;
@@ -558,26 +561,23 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                       child: Container(
                         width: 44.w,
                         height: 44.h,
+                        padding: EdgeInsets.all(8.w),
                         decoration: BoxDecoration(
-                          color: currentColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: currentColor,
-                            width: 1.5,
-                          ),
+                          color: currentColor,
+                          borderRadius: BorderRadius.circular(7.r),
                         ),
                         child:
                             buildQuickNoteIcon(
                               _iconKey,
                               size: 22.sp,
-                              color: currentColor,
+                              color: Colors.white,
                             ) ??
                             Icon(
                               _moneyType == 'income'
                                   ? LucideIcons.arrowDownToLine
                                   : LucideIcons.arrowUpFromLine,
                               size: 22.sp,
-                              color: currentColor,
+                              color: Colors.white,
                             ),
                       ),
                     );
@@ -586,11 +586,9 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 SizedBox(height: 12.h),
 
                 // ────────── Color ──────────
-                Text(
-                  loc.color,
-                  style: TextStyle(fontSize: 12.sp),
-                ),
+                Text(loc.color, style: TextStyle(fontSize: 12.sp)),
                 SizedBox(height: 8.h),
+
                 SizedBox(
                   height: 35.h,
                   child: ListView.builder(
@@ -636,26 +634,39 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
           ),
         ),
       ),
+
       actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: Text(loc.cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          style: FilledButton.styleFrom(
-            backgroundColor: theme.colorScheme.primary,
+        SizedBox(
+          width: 100.w,
+          height: 50.h,
+          child: TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context, false),
+            child: Text(loc.cancel),
           ),
-          child: _saving
-              ? SizedBox(
-                  width: 16.w,
-                  height: 16.h,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: theme.colorScheme.onPrimary,
-                  ),
-                )
-              : Text(loc.save),
+        ),
+
+        SizedBox(
+          width: 100.w,
+          height: 50.h,
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(7.r),
+              ),
+            ),
+            child: _saving
+                ? SizedBox(
+                    width: 16.w,
+                    height: 16.h,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  )
+                : Text(loc.save),
+          ),
         ),
       ],
     );

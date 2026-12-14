@@ -17,7 +17,7 @@ class ConfirmResult {
   const ConfirmResult({this.iconKey, this.colorValue});
 }
 
-// ────────── Confirmation Popup ──────────
+// ────────── Main Confirmation Popup ──────────
 class ConfirmTransactionDialog extends StatefulWidget {
   final bool isIncome;
   final num amount;
@@ -41,19 +41,17 @@ class ConfirmTransactionDialog extends StatefulWidget {
       _ConfirmTransactionDialogState();
 }
 
+// ────────── Main State Class ──────────
 class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
-  // ────────── Color palette (same set as group edit) ──────────
+  // Color palette (same set as group edit)
   static const List<Color> _palette = [
-    Color.fromARGB(255, 2, 140, 253),
-    Color.fromARGB(255, 5, 223, 13),
-    Color.fromARGB(255, 217, 0, 255),
-    Color.fromARGB(255, 255, 0, 85),
-    Colors.red,
-    Color.fromARGB(255, 255, 115, 0),
-    Colors.teal,
-    Colors.cyan,
-    Colors.indigo,
-    Colors.amber,
+    Color.fromARGB(255, 0, 77, 140),
+    Color.fromARGB(255, 0, 121, 4),
+    Color.fromARGB(255, 117, 0, 138),
+    Color.fromARGB(255, 130, 0, 43),
+    Color.fromARGB(255, 151, 68, 0),
+    Color.fromARGB(255, 0, 79, 22),
+    Color.fromARGB(255, 148, 146, 0),
   ];
 
   String? _iconKey;
@@ -71,6 +69,7 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
     });
   }
 
+  // ────────── Icon Picker ──────────
   Future<void> _pickIcon() async {
     final key = await showQuickNoteIconPicker(context);
     if (key != null && mounted) {
@@ -78,6 +77,7 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
     }
   }
 
+  // ────────── Row Helper ──────────
   Widget _row(ThemeData theme, String label, String value) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.h),
@@ -86,12 +86,10 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: theme.colorScheme.outline,
-            ),
+            style: TextStyle(fontSize: 12.sp, color: theme.colorScheme.outline),
           ),
           SizedBox(width: 16.w),
+
           Flexible(
             child: Text(
               value.isEmpty ? '-' : value,
@@ -118,15 +116,13 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
 
     final currentColor = _selectedColor ?? theme.colorScheme.primary;
 
-    String walletLabel(String wallet) =>
-        wallet == 'bank' ? loc.bank : loc.cash;
+    String walletLabel(String wallet) => wallet == 'bank' ? loc.bank : loc.cash;
 
     final typeLabel = widget.isIncome ? loc.income : loc.expense;
 
     final positionLabel = walletLabel(widget.wallet);
 
-    final categoryLabel = (widget.category == null ||
-            widget.category!.isEmpty)
+    final categoryLabel = (widget.category == null || widget.category!.isEmpty)
         ? loc.cashBox
         : (groupProvider.getGroupSettings(widget.category!)?.groupName ??
               widget.category!);
@@ -144,9 +140,8 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
         '${locProvider.formatAmount(widget.amount.toDouble())}';
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+
       title: Text(
         loc.confirmTransaction,
         style: TextStyle(
@@ -155,6 +150,7 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
           color: theme.colorScheme.onSurface,
         ),
       ),
+
       content: SizedBox(
         width: 340.w,
         child: SingleChildScrollView(
@@ -162,60 +158,69 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Text(
-                  amountText,
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+              // ────────── Amount and note row ──────────
+              Row(
+                children: [
+                  // Icons
+                  InkWell(
+                    onTap: _pickIcon,
+                    borderRadius: BorderRadius.circular(10.r),
+                    child: Container(
+                      width: 44.w,
+                      height: 44.h,
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: currentColor,
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child:
+                          buildQuickNoteIcon(
+                            _iconKey,
+                            size: 22.sp,
+                            color: Colors.white,
+                          ) ??
+                          Icon(
+                            LucideIcons.tag,
+                            size: 22.sp,
+                            color: Colors.white,
+                          ),
+                    ),
                   ),
-                ),
+                  SizedBox(width: 12.w),
+
+                  // Amount and note
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        amountText,
+                        style: TextStyle(
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+
+                      Text(
+                        '${loc.note}: $noteLabel',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
               SizedBox(height: 12.h),
 
+              // ────────── Details rows ──────────
               _row(theme, loc.type, typeLabel),
               _row(theme, loc.moneyPosition, positionLabel),
               _row(theme, loc.category, categoryLabel),
-              _row(theme, loc.note, noteLabel),
               _row(theme, loc.date, dateText),
 
               Divider(height: 24.h, color: theme.colorScheme.outline),
-
-              // ────────── Icon ──────────
-              Text(
-                loc.icon,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              InkWell(
-                onTap: _pickIcon,
-                borderRadius: BorderRadius.circular(10.r),
-                child: Container(
-                  width: 44.w,
-                  height: 44.h,
-                  decoration: BoxDecoration(
-                    color: currentColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(color: currentColor, width: 1.5),
-                  ),
-                  child:
-                      buildQuickNoteIcon(
-                        _iconKey,
-                        size: 22.sp,
-                        color: currentColor,
-                      ) ??
-                      Icon(
-                        LucideIcons.tag,
-                        size: 22.sp,
-                        color: currentColor,
-                      ),
-                ),
-              ),
-              SizedBox(height: 12.h),
 
               // ────────── Color ──────────
               Text(
@@ -226,6 +231,7 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
                 ),
               ),
               SizedBox(height: 8.h),
+
               SizedBox(
                 height: 35.h,
                 child: ListView.builder(
@@ -269,24 +275,37 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
           ),
         ),
       ),
+
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(loc.cancel),
+        SizedBox(
+          width: 100.w,
+          height: 50.h,
+          child: TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(loc.cancel),
+          ),
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(
-            context,
-            ConfirmResult(
-              iconKey: _iconKey,
-              colorValue: currentColor.toARGB32(),
+
+        SizedBox(
+          height: 50.h,
+          width: 100.w,
+          child: FilledButton(
+            onPressed: () => Navigator.pop(
+              context,
+              ConfirmResult(
+                iconKey: _iconKey,
+                colorValue: currentColor.toARGB32(),
+              ),
             ),
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(7.r),
+              ),
+            ),
+            child: Text(loc.confirm),
           ),
-          style: FilledButton.styleFrom(
-            backgroundColor: theme.colorScheme.primary,
-            foregroundColor: theme.colorScheme.onPrimary,
-          ),
-          child: Text(loc.confirm),
         ),
       ],
     );

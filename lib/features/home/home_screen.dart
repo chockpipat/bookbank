@@ -128,9 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _urgentTitle(UrgentItem item, GroupSettings? group) {
-    return item.note.isNotEmpty
-        ? item.note
-        : _urgentCategoryName(item, group);
+    return item.note.isNotEmpty ? item.note : _urgentCategoryName(item, group);
   }
 
   String _urgentTypeLabel(UrgentItem item) {
@@ -179,37 +177,51 @@ class _HomeScreenState extends State<HomeScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.r),
         ),
-        title: Text(loc.confirmTransaction),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _urgentTitle(item, group),
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.bold,
+        title: Text(loc.confirmTransaction, style: TextStyle(fontSize: 14.sp)),
+
+        content: SizedBox(
+          width: 400.w,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _urgentTitle(item, group),
+                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
               ),
-            ),
-            SizedBox(height: 12.h),
-            _confirmRow(loc.amount, amountText),
-            _confirmRow(loc.type, _urgentTypeLabel(item)),
-            _confirmRow(loc.moneyPosition, _urgentAccountLabel(item)),
-            _confirmRow(loc.category, _urgentCategoryName(item, group)),
-            if (item.note.isNotEmpty) _confirmRow(loc.note, item.note),
-          ],
+              SizedBox(height: 12.h),
+
+              _confirmRow(loc.amount, amountText),
+              _confirmRow(loc.type, _urgentTypeLabel(item)),
+              _confirmRow(loc.moneyPosition, _urgentAccountLabel(item)),
+              _confirmRow(loc.category, _urgentCategoryName(item, group)),
+              if (item.note.isNotEmpty) _confirmRow(loc.note, item.note),
+            ],
+          ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(loc.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.primary,
+          SizedBox(
+            width: 100.w,
+            height: 50.h,
+            child: TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(loc.cancel),
             ),
-            child: Text(loc.confirm),
+          ),
+
+          SizedBox(
+            width: 100.w,
+            height: 50.h,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(7.r),
+                ),
+              ),
+              child: Text(loc.confirm),
+            ),
           ),
         ],
       ),
@@ -241,9 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
           right: 16.w,
         ),
         backgroundColor: Colors.green,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
           children: [
             Icon(
@@ -252,13 +262,11 @@ class _HomeScreenState extends State<HomeScreen> {
               size: 20.sp,
             ),
             SizedBox(width: 12.w),
+
             Expanded(
               child: Text(
                 loc.addedSuccess,
-                style: TextStyle(
-                  color: AppColors.background,
-                  fontSize: 14.sp,
-                ),
+                style: TextStyle(color: AppColors.background, fontSize: 14.sp),
               ),
             ),
           ],
@@ -277,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 90.w,
+            width: 120.w,
             child: Text(
               label,
               style: TextStyle(
@@ -288,11 +296,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+
           Expanded(
-            child: Text(
-              value,
-              style: TextStyle(fontSize: 13.sp),
-            ),
+            child: Text(value, style: TextStyle(fontSize: 13.sp)),
           ),
         ],
       ),
@@ -682,7 +688,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             else
                               SizedBox(
                                 width: double.infinity,
-                                height: 95.h,
+                                height: 100.h,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   separatorBuilder: (context, index) {
@@ -695,8 +701,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       groupSettings,
                                       item.category,
                                     );
-                                    final isIncome =
-                                        item.moneyType == 'income';
+                                    final isIncome = item.moneyType == 'income';
                                     final amount =
                                         '${isIncome ? '' : '-'}${locProvider.formatAmount(item.amount.toDouble())}';
                                     final noteIcon = buildQuickNoteIcon(
@@ -707,9 +712,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                                     return InkWell(
                                       onTap: () => _onUrgentItemTap(item),
-                                      borderRadius: BorderRadius.circular(
-                                        8.r,
-                                      ),
+                                      borderRadius: BorderRadius.circular(8.r),
                                       child: UrgentItems(
                                         title: _urgentTitle(item, group),
                                         amount: amount,
