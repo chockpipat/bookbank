@@ -6,30 +6,31 @@ import 'package:provider/provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/data/db_helper.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 
 class TransferPopup extends StatefulWidget {
   final String sourceGroupId;
   final String sourceGroupName;
-  final Color sourceGroupColor;
-  final IconData sourceGroupIcon;
+  final String? sourceIconKey;
+  final String? sourceImagePath;
   final double sourceGroupAmount;
 
   final String targetGroupId;
   final String targetGroupName;
-  final Color targetGroupColor;
-  final IconData targetGroupIcon;
+  final String? targetIconKey;
+  final String? targetImagePath;
 
   const TransferPopup({
     super.key,
     required this.sourceGroupId,
     required this.sourceGroupName,
-    required this.sourceGroupColor,
-    required this.sourceGroupIcon,
+    this.sourceIconKey,
+    this.sourceImagePath,
     required this.sourceGroupAmount,
     required this.targetGroupId,
     required this.targetGroupName,
-    required this.targetGroupColor,
-    required this.targetGroupIcon,
+    this.targetIconKey,
+    this.targetImagePath,
   });
 
   @override
@@ -146,8 +147,8 @@ class _TransferPopupState extends State<TransferPopup>
                 children: [
                   _GroupChip(
                     name: widget.sourceGroupName,
-                    imageUrl: 'lib/core/images/test.jpeg',
-                    icon: null,
+                    iconKey: widget.sourceIconKey,
+                    imagePath: widget.sourceImagePath,
                   ),
 
                   Padding(
@@ -174,8 +175,8 @@ class _TransferPopupState extends State<TransferPopup>
 
                   _GroupChip(
                     name: widget.targetGroupName,
-                    imageUrl: 'lib/core/images/test.jpeg',
-                    icon: null,
+                    iconKey: widget.targetIconKey,
+                    imagePath: widget.targetImagePath,
                   ),
                 ],
               ),
@@ -393,13 +394,14 @@ class _TransferPopupState extends State<TransferPopup>
 
 class _GroupChip extends StatelessWidget {
   final String name;
-  final IconData? icon;
-  final String? imageUrl;
+  final String? iconKey;
+  final String? imagePath;
 
-  const _GroupChip({required this.name, this.icon, this.imageUrl});
+  const _GroupChip({required this.name, this.iconKey, this.imagePath});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         Container(
@@ -408,20 +410,18 @@ class _GroupChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7.r),
             border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
+              color: theme.colorScheme.onSurface,
               width: 2,
             ),
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-            image: imageUrl != null
-                ? DecorationImage(
-                    image: AssetImage(imageUrl!),
-                    fit: BoxFit.cover,
-                  )
-                : null,
+            color: theme.colorScheme.primary.withValues(alpha: 0.3),
           ),
-          child: icon != null
-              ? Icon(icon, color: Theme.of(context).colorScheme.primary)
-              : null,
+          child: GroupAvatar(
+            iconKey: iconKey,
+            imagePath: imagePath,
+            size: 46,
+            borderRadius: 5,
+            iconColor: theme.colorScheme.primary,
+          ),
         ),
         SizedBox(height: 6.h),
 

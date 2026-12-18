@@ -17,15 +17,13 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 
 class DashboardChart extends StatefulWidget {
   final List<MyData> transactions;
-  final Map<String, IconData> categoryIcons;
-  final Map<String, Color> categoryColors;
+  final Map<String, Widget> categoryIcons;
   final Map<String, String> categoryNames;
 
   const DashboardChart({
     super.key,
     required this.transactions,
     required this.categoryIcons,
-    required this.categoryColors,
     required this.categoryNames,
   });
 
@@ -155,7 +153,7 @@ class _ProgramCard extends StatelessWidget {
 // ────────── Expense Category ──────────
 
 class _ExpenseCategory extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final String category;
   final double percentage;
   final String amountText;
@@ -176,7 +174,7 @@ class _ExpenseCategory extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 18.sp),
+          icon,
           SizedBox(width: 8.w),
 
           SizedBox(
@@ -960,7 +958,13 @@ class _DashboardChartState extends State<DashboardChart> {
               final percentage = expenseTotal > 0 ? amount / expenseTotal : 0.0;
 
               return _ExpenseCategory(
-                icon: widget.categoryIcons[groupId] ?? Icons.category_outlined,
+                icon:
+                    widget.categoryIcons[groupId] ??
+                    Icon(
+                      Icons.category_outlined,
+                      size: 18.sp,
+                      color: theme.colorScheme.onSurface,
+                    ),
                 category: groupId.isEmpty
                     ? loc.anonymous
                     : (widget.categoryNames[groupId] ?? groupId),

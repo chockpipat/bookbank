@@ -195,6 +195,11 @@ class AppLocalizations {
       'savings_goal_amount': 'Savings Goal Amount',
       'no_category': 'No categories recorded',
       'add_category': 'Add Category',
+      'avatar': 'Avatar',
+      'app_image': 'App Image',
+      'upload_image': 'Upload',
+      'choose_icon': 'Choose icon',
+      'choose_image': 'Choose image',
 
       // Popup
       'this_is': 'This is ',
@@ -458,6 +463,11 @@ If you have any questions about this privacy policy, please contact the develope
       'savings_goal_amount': 'จำนวนเงินเป้าหมายการออม',
       'no_category': 'ไม่มีหมวดหมู่ที่บันทึก',
       'add_category': 'เพิ่มหมวดหมู่',
+      'avatar': 'รูปประจำ',
+      'app_image': 'รูปจากแอป',
+      'upload_image': 'อัปโหลด',
+      'choose_icon': 'เลือกไอคอน',
+      'choose_image': 'เลือกรูปภาพ',
 
       // Popup
       'this_is': 'นี่คือ ',
@@ -717,6 +727,11 @@ If you have any questions about this privacy policy, please contact the develope
       'savings_goal_amount': '储蓄目标金额',
       'no_category': '没有分类记录',
       'add_category': '添加分类',
+      'avatar': '头像',
+      'app_image': '应用图片',
+      'upload_image': '上传',
+      'choose_icon': '选择图标',
+      'choose_image': '选择图片',
 
       // Popup
       'this_is': '占 ',
@@ -982,6 +997,11 @@ If you have any questions about this privacy policy, please contact the develope
   String get savingsGoalAmount => translate('savings_goal_amount');
   String get noCategory => translate('no_category');
   String get addCategory => translate('add_category');
+  String get avatar => translate('avatar');
+  String get appImage => translate('app_image');
+  String get uploadImage => translate('upload_image');
+  String get chooseIcon => translate('choose_icon');
+  String get chooseImage => translate('choose_image');
 
   // Popup
   String get thisIs => translate('this_is');

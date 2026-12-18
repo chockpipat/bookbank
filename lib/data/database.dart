@@ -61,8 +61,8 @@ class GroupSettings {
     this.id,
     required this.groupId,
     required this.groupName,
-    required this.iconCodePoint,
-    required this.colorValue,
+    this.iconKey,
+    this.imagePath,
     required this.savingsGoalEnabled,
     this.savingsGoalAmount = 0,
   });
@@ -70,8 +70,15 @@ class GroupSettings {
   int? id;
   String groupId;
   String groupName;
-  int iconCodePoint;
-  int colorValue;
+
+  /// Icon key from the quick-note icon catalog (e.g. `lucide:home`, `svg:netflix`).
+  /// `null` when the group uses a custom [imagePath] instead.
+  String? iconKey;
+
+  /// Image source: an asset path (`assets/group_images/food.svg`) or an
+  /// absolute file path for an uploaded image. `null` when using [iconKey].
+  String? imagePath;
+
   bool savingsGoalEnabled;
   double savingsGoalAmount;
 
@@ -80,8 +87,8 @@ class GroupSettings {
       'id': id,
       'groupId': groupId,
       'groupName': groupName,
-      'iconCodePoint': iconCodePoint,
-      'colorValue': colorValue,
+      'iconKey': iconKey,
+      'imagePath': imagePath,
       'savingsGoalEnabled': savingsGoalEnabled ? 1 : 0,
       'savingsGoalAmount': savingsGoalAmount,
     };
@@ -92,8 +99,8 @@ class GroupSettings {
       id: map['id'] as int?,
       groupId: (map['groupId'] as String?) ?? '',
       groupName: (map['groupName'] as String?) ?? '',
-      iconCodePoint: (map['iconCodePoint'] as int?) ?? 0,
-      colorValue: (map['colorValue'] as int?) ?? 0,
+      iconKey: map['iconKey'] as String?,
+      imagePath: map['imagePath'] as String?,
       savingsGoalEnabled: (map['savingsGoalEnabled'] as int?) == 1,
       savingsGoalAmount: (map['savingsGoalAmount'] as num?)?.toDouble() ?? 0,
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -29,7 +30,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 12,
+      version: 13,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -58,8 +59,8 @@ class DatabaseHelper {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         groupId TEXT NOT NULL UNIQUE,
         groupName TEXT NOT NULL,
-        iconCodePoint INTEGER NOT NULL,
-        colorValue INTEGER NOT NULL,
+        iconKey TEXT,
+        imagePath TEXT,
         savingsGoalEnabled INTEGER NOT NULL DEFAULT 0,
         savingsGoalAmount REAL NOT NULL DEFAULT 0
       )
@@ -222,6 +223,70 @@ class DatabaseHelper {
         'ALTER TABLE urgent_items ADD COLUMN colorValue INTEGER',
       );
     }
+    if (oldVersion < 13) {
+      // Recreate group_settings: drop colorValue/iconCodePoint, add
+      // iconKey/imagePath for the new avatar system.
+      await db.execute('''
+        CREATE TABLE group_settings_new(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          groupId TEXT NOT NULL UNIQUE,
+          groupName TEXT NOT NULL,
+          iconKey TEXT,
+          imagePath TEXT,
+          savingsGoalEnabled INTEGER NOT NULL DEFAULT 0,
+          savingsGoalAmount REAL NOT NULL DEFAULT 0
+        )
+      ''');
+
+      final rows = await db.query('group_settings');
+      for (final row in rows) {
+        await db.insert('group_settings_new', {
+          'id': row['id'],
+          'groupId': row['groupId'],
+          'groupName': row['groupName'],
+          'iconKey': _migrateIconCodePoint(row['iconCodePoint'] as int?),
+          'imagePath': null,
+          'savingsGoalEnabled': row['savingsGoalEnabled'],
+          'savingsGoalAmount': row['savingsGoalAmount'],
+        });
+      }
+
+      await db.execute('DROP TABLE group_settings');
+      await db.execute(
+        'ALTER TABLE group_settings_new RENAME TO group_settings',
+      );
+    }
+  }
+
+  // ────────── Group icon migration (v12 → v13) ──────────
+
+  /// Map legacy Material [IconData.codePoint] values to quick-note icon keys.
+  static final Map<int, String> _iconCodePointToKey = {
+    Icons.shopping_cart_rounded.codePoint: 'lucide:shoppingCart',
+    Icons.home_rounded.codePoint: 'lucide:home',
+    Icons.directions_car_rounded.codePoint: 'lucide:car',
+    Icons.flight_rounded.codePoint: 'lucide:plane',
+    Icons.movie_rounded.codePoint: 'lucide:film',
+    Icons.music_note_rounded.codePoint: 'lucide:music',
+    Icons.sports_soccer_rounded.codePoint: 'lucide:trophy',
+    Icons.health_and_safety_rounded.codePoint: 'lucide:stethoscope',
+    Icons.work_rounded.codePoint: 'lucide:briefcase',
+    Icons.school_rounded.codePoint: 'lucide:graduationCap',
+    Icons.pets_rounded.codePoint: 'lucide:dog',
+    Icons.bar_chart_rounded.codePoint: 'lucide:percent',
+    Icons.fastfood_rounded.codePoint: 'lucide:hamburger',
+    Icons.coffee_rounded.codePoint: 'lucide:coffee',
+    Icons.card_giftcard_rounded.codePoint: 'lucide:gift',
+    Icons.celebration_rounded.codePoint: 'lucide:star',
+    Icons.favorite_rounded.codePoint: 'lucide:heart',
+    Icons.fitness_center_rounded.codePoint: 'lucide:dumbbell',
+    Icons.filter_hdr_rounded.codePoint: 'lucide:target',
+    Icons.handyman_outlined.codePoint: 'lucide:tag',
+  };
+
+  static String? _migrateIconCodePoint(int? codePoint) {
+    if (codePoint == null) return null;
+    return _iconCodePointToKey[codePoint] ?? 'lucide:tag';
   }
 
   // ────────── Transaction Operations ──────────

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 
 // ────────── Main Widget ──────────
@@ -19,14 +20,14 @@ class TransactionCategory extends StatefulWidget {
 // ────────── Category Button Widget ──────────
 class _CategoryButton extends StatelessWidget {
   final String categoryName;
-  final IconData icon;
+  final Widget avatar;
   final Color color;
   final bool isSelected;
   final VoidCallback onPressed;
 
   const _CategoryButton({
     required this.categoryName,
-    required this.icon,
+    required this.avatar,
     required this.color,
     required this.isSelected,
     required this.onPressed,
@@ -50,7 +51,7 @@ class _CategoryButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 20.sp),
+            avatar,
             SizedBox(height: 4.h),
 
             Text(
@@ -76,37 +77,6 @@ class _TransactionCategoryState extends State<TransactionCategory> {
     _selectedCategory = (widget.initialCategory?.isEmpty ?? true)
         ? null
         : widget.initialCategory;
-  }
-
-  final List<IconData> _availableIcons = [
-    Icons.shopping_cart_rounded,
-    Icons.home_rounded,
-    Icons.directions_car_rounded,
-    Icons.flight_rounded,
-    Icons.movie_rounded,
-    Icons.music_note_rounded,
-    Icons.sports_soccer_rounded,
-    Icons.health_and_safety_rounded,
-    Icons.work_rounded,
-    Icons.school_rounded,
-    Icons.pets_rounded,
-    Icons.bar_chart_rounded,
-    Icons.fastfood_rounded,
-    Icons.coffee_rounded,
-    Icons.card_giftcard_rounded,
-    Icons.celebration_rounded,
-    Icons.favorite_rounded,
-    Icons.fitness_center_rounded,
-    Icons.filter_hdr_rounded,
-    Icons.handyman_outlined,
-  ];
-
-  // ────────── Helper Methods ──────────
-  IconData _getIconFromCodePoint(int codePoint) {
-    return _availableIcons.firstWhere(
-      (icon) => icon.codePoint == codePoint,
-      orElse: () => Icons.add,
-    );
   }
 
   // ────────── State Management Methods ──────────
@@ -162,7 +132,13 @@ class _TransactionCategoryState extends State<TransactionCategory> {
                 children: groups.map((group) {
                   return _CategoryButton(
                     categoryName: group.groupName,
-                    icon: _getIconFromCodePoint(group.iconCodePoint),
+                    avatar: GroupAvatar(
+                      iconKey: group.iconKey,
+                      imagePath: group.imagePath,
+                      size: 24.sp,
+                      borderRadius: 8,
+                      iconColor: theme.colorScheme.primary,
+                    ),
                     color: theme.colorScheme.primary,
                     isSelected: _selectedCategory == group.groupId,
                     onPressed: () => _toggleCategory(group.groupId),

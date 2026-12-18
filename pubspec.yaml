@@ -52,6 +52,8 @@ dependencies:
   package_info_plus: ^10.2.2
   font_awesome_flutter: ^11.0.0
   flutter_svg: ^2.5.1
+  image_picker: ^1.2.4
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
@@ -87,6 +89,7 @@ flutter:
     - assets/tessdata_config.json
     - assets/tessdata/
     - assets/brand_icons/
+    - assets/group_images/
 
   fonts:
     - family: ADLaMDisplay

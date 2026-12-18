@@ -1,15 +1,29 @@
-// ────────── Packages & Providers ──────────
+// ────────── Dart & Flutter ──────────
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 
 // ────────── Theme & Localization ──────────
 import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Data ──────────
 import 'package:tangrao/data/database.dart';
+
+// ────────── Group widgets ──────────
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_images.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
+
+/// How a group's avatar is sourced.
+enum _AvatarMode { icon, appImage, upload }
 
 class GroupEditDialog extends StatefulWidget {
   final GroupSettings groupSettings;
@@ -28,47 +42,11 @@ class GroupEditDialog extends StatefulWidget {
 class _GroupEditDialogState extends State<GroupEditDialog> {
   late TextEditingController _nameController;
   late TextEditingController _amountController;
-  late IconData _selectedIcon;
-  late Color _selectedColor;
   late bool _savingsGoalEnabled;
 
-  // ────────── Icons ──────────
-  final List<IconData> _availableIcons = [
-    Icons.shopping_cart_rounded,
-    Icons.home_rounded,
-    Icons.directions_car_rounded,
-    Icons.flight_rounded,
-    Icons.movie_rounded,
-    Icons.music_note_rounded,
-    Icons.sports_soccer_rounded,
-    Icons.health_and_safety_rounded,
-    Icons.work_rounded,
-    Icons.school_rounded,
-    Icons.pets_rounded,
-    Icons.bar_chart_rounded,
-    Icons.fastfood_rounded,
-    Icons.coffee_rounded,
-    Icons.card_giftcard_rounded,
-    Icons.celebration_rounded,
-    Icons.favorite_rounded,
-    Icons.fitness_center_rounded,
-    Icons.filter_hdr_rounded,
-    Icons.handyman_outlined,
-  ];
-
-  // ────────── Colors ──────────
-  final List<Color> _availableColors = [
-    const Color.fromARGB(255, 2, 140, 253),
-    const Color.fromARGB(255, 5, 223, 13),
-    const Color.fromARGB(255, 217, 0, 255),
-    const Color.fromARGB(255, 255, 0, 85),
-    Colors.red,
-    const Color.fromARGB(255, 255, 115, 0),
-    Colors.teal,
-    Colors.cyan,
-    Colors.indigo,
-    Colors.amber,
-  ];
+  _AvatarMode _avatarMode = _AvatarMode.icon;
+  String? _iconKey;
+  String? _imagePath;
 
   // ────────── Lifecycle ──────────
   @override
@@ -82,13 +60,20 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
       text: widget.groupSettings.savingsGoalAmount.toStringAsFixed(2),
     );
 
-    _selectedIcon = _availableIcons.firstWhere(
-      (icon) => icon.codePoint == widget.groupSettings.iconCodePoint,
-      orElse: () => Icons.shopping_cart_rounded,
-    );
-
-    _selectedColor = Color(widget.groupSettings.colorValue);
     _savingsGoalEnabled = widget.groupSettings.savingsGoalEnabled;
+
+    final settings = widget.groupSettings;
+    if (settings.imagePath != null && settings.imagePath!.isNotEmpty) {
+      _imagePath = settings.imagePath;
+      _avatarMode = settings.imagePath!.startsWith('assets/')
+          ? _AvatarMode.appImage
+          : _AvatarMode.upload;
+      _iconKey = null;
+    } else {
+      _iconKey = settings.iconKey ?? 'lucide:tag';
+      _imagePath = null;
+      _avatarMode = _AvatarMode.icon;
+    }
   }
 
   @override
@@ -98,44 +83,293 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
     super.dispose();
   }
 
+  // ────────── Avatar pickers ──────────
+
+  Future<void> _pickIcon() async {
+    final key = await showQuickNoteIconPicker(context);
+    if (key != null && mounted) {
+      setState(() {
+        _avatarMode = _AvatarMode.icon;
+        _iconKey = key;
+        _imagePath = null;
+      });
+    }
+  }
+
+  Future<void> _pickUploadImage() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+
+      final savedPath = await _saveImageToAppDir(File(picked.path));
+      if (!mounted) return;
+
+      setState(() {
+        _avatarMode = _AvatarMode.upload;
+        _imagePath = savedPath;
+        _iconKey = null;
+      });
+    } catch (_) {
+      // Ignore picker errors (e.g. permission denied or unsupported platform).
+    }
+  }
+
+  /// Copy an uploaded image into the app's documents directory and return its path.
+  Future<String> _saveImageToAppDir(File source) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final groupDir = Directory(p.join(dir.path, 'group_images'));
+    if (!await groupDir.exists()) {
+      await groupDir.create(recursive: true);
+    }
+    final ext = p.extension(source.path);
+    final fileName =
+        'group_${DateTime.now().millisecondsSinceEpoch}${ext.isEmpty ? '.png' : ext}';
+    final dest = await source.copy(p.join(groupDir.path, fileName));
+    return dest.path;
+  }
+
   // ────────── Save ──────────
   Future<void> _saveSettings() async {
     if (_nameController.text.trim().isEmpty) return;
+
+    final String? iconKey;
+    final String? imagePath;
+    switch (_avatarMode) {
+      case _AvatarMode.icon:
+        iconKey = _iconKey;
+        imagePath = null;
+      case _AvatarMode.appImage:
+      case _AvatarMode.upload:
+        iconKey = null;
+        imagePath = _imagePath;
+    }
+
+    final savingsAmount = _savingsGoalEnabled
+        ? double.tryParse(_amountController.text) ?? 0.0
+        : 0.0;
 
     final updatedSettings = GroupSettings(
       id: widget.groupSettings.id,
       groupId: widget.groupSettings.groupId,
       groupName: _nameController.text.trim(),
-      iconCodePoint: _selectedIcon.codePoint,
-      colorValue: _selectedColor.toARGB32(),
+      iconKey: iconKey,
+      imagePath: imagePath,
       savingsGoalEnabled: _savingsGoalEnabled,
-      savingsGoalAmount: _savingsGoalEnabled
-          ? double.tryParse(_amountController.text) ?? 0
-          : 0,
+      savingsGoalAmount: savingsAmount,
     );
 
-    // ────────── Provider ──────────
-    if (mounted) {
-      final groupProvider = Provider.of<GroupSettingsProvider>(
-        context,
-        listen: false,
+    if (!mounted) return;
+    final groupProvider = Provider.of<GroupSettingsProvider>(
+      context,
+      listen: false,
+    );
+    if (widget.isNew) {
+      await groupProvider.addGroup(
+        groupName: _nameController.text.trim(),
+        iconKey: iconKey,
+        imagePath: imagePath,
+        savingsGoalEnabled: _savingsGoalEnabled,
+        savingsGoalAmount: savingsAmount,
       );
-      if (widget.isNew) {
-        await groupProvider.addGroup(
-          groupName: _nameController.text.trim(),
-          iconCodePoint: _selectedIcon.codePoint,
-          colorValue: _selectedColor.toARGB32(),
-          savingsGoalEnabled: _savingsGoalEnabled,
-          savingsGoalAmount: _savingsGoalEnabled
-              ? double.tryParse(_amountController.text) ?? 0
-              : 0,
-        );
-      } else {
-        await groupProvider.updateGroupSettings(updatedSettings);
-      }
-      // ignore: use_build_context_synchronously
-      Navigator.of(context).pop(true);
+    } else {
+      await groupProvider.updateGroupSettings(updatedSettings);
     }
+    // ignore: use_build_context_synchronously
+    Navigator.of(context).pop(true);
+  }
+
+  // ────────── Avatar section builders ──────────
+
+  Widget _modeButton(
+    ThemeData theme,
+    _AvatarMode mode,
+    String label,
+    IconData icon,
+  ) {
+    final selected = _avatarMode == mode;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _avatarMode = mode),
+        child: Container(
+          height: 40.h,
+          decoration: BoxDecoration(
+            color: selected
+                ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                : theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: selected
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outline,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16.sp,
+                color: selected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface,
+              ),
+              SizedBox(width: 6.w),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    color: selected
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconContent(ThemeData theme, AppLocalizations loc) {
+    return Row(
+      children: [
+        GroupAvatar(iconKey: _iconKey, size: 56.w, borderRadius: 12.r),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: SizedBox(
+            height: 44.h,
+            child: OutlinedButton.icon(
+              onPressed: _pickIcon,
+              icon: Icon(Icons.emoji_emotions_outlined, size: 18.sp),
+              label: Text(loc.chooseIcon, style: TextStyle(fontSize: 12.sp)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                side: BorderSide(color: theme.colorScheme.outline),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAppImageContent(ThemeData theme) {
+    return SizedBox(
+      height: 200.h,
+      child: GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          mainAxisSpacing: 10.w,
+          crossAxisSpacing: 10.w,
+          childAspectRatio: 1,
+        ),
+        itemCount: kGroupImages.length,
+        itemBuilder: (context, index) {
+          final path = kGroupImages[index];
+          final selected = _imagePath == path;
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                _avatarMode = _AvatarMode.appImage;
+                _imagePath = path;
+                _iconKey = null;
+              });
+            },
+            child: Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: selected
+                      ? theme.colorScheme.primary
+                      : Colors.transparent,
+                  width: selected ? 3 : 0,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9.r),
+                child: SizedBox.expand(
+                  child: buildGroupImage(path, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildUploadContent(ThemeData theme, AppLocalizations loc) {
+    return Row(
+      children: [
+        GroupAvatar(
+          imagePath: _imagePath,
+          size: 56.w,
+          borderRadius: 12.r,
+          backgroundColor: theme.colorScheme.surfaceContainer,
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: SizedBox(
+            height: 44.h,
+            child: OutlinedButton.icon(
+              onPressed: _pickUploadImage,
+              icon: Icon(Icons.upload_outlined, size: 18.sp),
+              label: Text(loc.chooseImage, style: TextStyle(fontSize: 12.sp)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                side: BorderSide(color: theme.colorScheme.outline),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAvatarSection(ThemeData theme, AppLocalizations loc) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(loc.avatar, style: TextStyle(fontSize: AppSize.xs.sp)),
+        SizedBox(height: 8),
+
+        // ────────── Mode selector ──────────
+        Row(
+          children: [
+            _modeButton(theme, _AvatarMode.icon, loc.icon, Icons.emoji_emotions_outlined),
+            SizedBox(width: 8.w),
+            _modeButton(theme, _AvatarMode.appImage, loc.appImage, Icons.photo_library_outlined),
+            SizedBox(width: 8.w),
+            _modeButton(theme, _AvatarMode.upload, loc.uploadImage, Icons.upload_outlined),
+          ],
+        ),
+        SizedBox(height: 12),
+
+        // ────────── Mode content ──────────
+        switch (_avatarMode) {
+          _AvatarMode.icon => _buildIconContent(theme, loc),
+          _AvatarMode.appImage => _buildAppImageContent(theme),
+          _AvatarMode.upload => _buildUploadContent(theme, loc),
+        },
+      ],
+    );
   }
 
   @override
@@ -219,86 +453,8 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
             ),
             SizedBox(height: 16),
 
-            // ────────── Icon Selection ──────────
-            Text(loc.icon, style: TextStyle(fontSize: AppSize.xs.sp)),
-            SizedBox(height: 8),
-
-            SizedBox(
-              height: 35,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _availableIcons.length,
-                itemBuilder: (context, index) {
-                  final icon = _availableIcons[index];
-                  final isSelected = icon.codePoint == _selectedIcon.codePoint;
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedIcon = icon;
-                      });
-                    },
-                    child: Container(
-                      width: 35,
-                      height: 35,
-                      margin: EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? _selectedColor.withValues(alpha: 0.3)
-                            : theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isSelected
-                              ? _selectedColor
-                              : theme.colorScheme.onSurfaceVariant,
-                          width: isSelected ? 2 : 1,
-                        ),
-                      ),
-                      child: Icon(icon, color: _selectedColor, size: 16),
-                    ),
-                  );
-                },
-              ),
-            ),
-            SizedBox(height: 16),
-
-            // ────────── Color Selection ──────────
-            Text(loc.color, style: TextStyle(fontSize: AppSize.xs.sp)),
-            SizedBox(height: 8),
-
-            SizedBox(
-              height: 35,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _availableColors.length,
-                itemBuilder: (context, index) {
-                  final color = _availableColors[index];
-                  final isSelected =
-                      color.toARGB32() == _selectedColor.toARGB32();
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedColor = color;
-                      });
-                    },
-                    child: Container(
-                      width: 35,
-                      height: 35,
-                      margin: EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.grey
-                              : Colors.transparent,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+            // ────────── Avatar Selection ──────────
+            _buildAvatarSection(theme, loc),
             SizedBox(height: 16),
 
             // ────────── Savings Goal Switch ──────────

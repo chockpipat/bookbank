@@ -21,6 +21,7 @@ import 'package:tangrao/features/home/widgets/urgent_items.dart';
 import 'package:tangrao/utils/calculations.dart';
 import 'package:tangrao/features/home/widgets/menu_items.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/transaction/transaction_screen.dart';
 import 'package:tangrao/Widgets/hasError.dart';
 import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
@@ -36,22 +37,22 @@ class GroupData {
   final String groupName;
   final int groupCount;
   final double groupAmount;
-  final Color groupColor;
-  final IconData groupIcon;
   final double percentage;
   final bool savingsGoalEnabled;
   final double savingsGoalAmount;
+  final String? iconKey;
+  final String? imagePath;
 
   GroupData({
     required this.groupId,
     required this.groupName,
     required this.groupCount,
     required this.groupAmount,
-    required this.groupColor,
-    required this.groupIcon,
     required this.percentage,
     this.savingsGoalEnabled = false,
     this.savingsGoalAmount = 0,
+    this.iconKey,
+    this.imagePath,
   });
 }
 
@@ -78,38 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
   SlipScanProvider? _slipScanProvider;
   int _confirmedSlipCount = 0;
 
-  // Icons
-  final List<IconData> _availableIcons = [
-    Icons.shopping_cart_rounded,
-    Icons.home_rounded,
-    Icons.directions_car_rounded,
-    Icons.flight_rounded,
-    Icons.movie_rounded,
-    Icons.music_note_rounded,
-    Icons.sports_soccer_rounded,
-    Icons.health_and_safety_rounded,
-    Icons.work_rounded,
-    Icons.school_rounded,
-    Icons.pets_rounded,
-    Icons.bar_chart_rounded,
-    Icons.fastfood_rounded,
-    Icons.coffee_rounded,
-    Icons.card_giftcard_rounded,
-    Icons.celebration_rounded,
-    Icons.favorite_rounded,
-    Icons.fitness_center_rounded,
-    Icons.filter_hdr_rounded,
-    Icons.handyman_outlined,
-  ];
-
   // Helper methods
-  IconData _getIconFromCodePoint(int codePoint) {
-    return _availableIcons.firstWhere(
-      (icon) => icon.codePoint == codePoint,
-      orElse: () => Icons.add,
-    );
-  }
-
   GroupSettings? _findGroupSettings(
     List<GroupSettings> settings,
     String groupId,
@@ -141,21 +111,31 @@ class _HomeScreenState extends State<HomeScreen> {
     return item.account == 'cash' ? loc.cash : loc.bank;
   }
 
-  Color _urgentColor(UrgentItem item, GroupSettings? group) {
+  Color _urgentColor(UrgentItem item) {
     if (item.colorValue != null) return Color(item.colorValue!);
-    if (group != null) return Color(group.colorValue);
     if (item.category == 'CashBox') return Colors.amber;
     return item.moneyType == 'income'
         ? Colors.green
         : const Color.fromARGB(255, 146, 41, 0);
   }
 
-  IconData _urgentIcon(UrgentItem item, GroupSettings? group) {
-    if (group != null) return _getIconFromCodePoint(group.iconCodePoint);
+  IconData _urgentIcon(UrgentItem item) {
     if (item.category == 'CashBox') return LucideIcons.box;
     return item.moneyType == 'income'
         ? LucideIcons.arrowDownToLine
         : LucideIcons.arrowUpFromLine;
+  }
+
+  /// Avatar widget for an urgent item that belongs to a category group.
+  Widget? _urgentAvatar(UrgentItem item, GroupSettings? group) {
+    if (group == null) return null;
+    return GroupAvatar(
+      iconKey: group.iconKey,
+      imagePath: group.imagePath,
+      size: 20.sp,
+      iconColor: Colors.white,
+      borderRadius: 6,
+    );
   }
 
   // ────────── Perform urgent item as a real transaction ──────────
@@ -256,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
           children: [
-            Icon(
+            Icon( 
               Icons.check_circle_outline,
               color: AppColors.background,
               size: 20.sp,
@@ -314,13 +294,11 @@ class _HomeScreenState extends State<HomeScreen> {
       groupName: settings.groupName,
       groupCount: calc.groupCount(settings.groupId),
       groupAmount: calc.sumGroup(settings.groupId).toDouble(),
-      groupColor: settings.colorValue != 0
-          ? Color(settings.colorValue)
-          : Colors.blue,
-      groupIcon: _getIconFromCodePoint(settings.iconCodePoint),
       percentage: calc.calculateGroupPercentage(settings.groupId),
       savingsGoalEnabled: settings.savingsGoalEnabled,
       savingsGoalAmount: settings.savingsGoalAmount,
+      iconKey: settings.iconKey,
+      imagePath: settings.imagePath,
     );
   }
 
@@ -330,8 +308,8 @@ class _HomeScreenState extends State<HomeScreen> {
       groupId: group.groupId,
       groupCount: group.groupCount,
       groupAmount: group.groupAmount,
-      groupColor: group.groupColor,
-      groupIcon: group.groupIcon,
+      iconKey: group.iconKey,
+      imagePath: group.imagePath,
       transactions: _transactions,
       percentage: group.percentage,
       savingsGoalEnabled: group.savingsGoalEnabled,
@@ -416,13 +394,13 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => TransferPopup(
         sourceGroupId: source.groupId,
         sourceGroupName: source.groupName,
-        sourceGroupColor: source.groupColor,
-        sourceGroupIcon: source.groupIcon,
+        sourceIconKey: source.iconKey,
+        sourceImagePath: source.imagePath,
         sourceGroupAmount: source.groupAmount,
         targetGroupId: target.groupId,
         targetGroupName: target.groupName,
-        targetGroupColor: target.groupColor,
-        targetGroupIcon: target.groupIcon,
+        targetIconKey: target.iconKey,
+        targetImagePath: target.imagePath,
       ),
     );
 
@@ -716,9 +694,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                       child: UrgentItems(
                                         title: _urgentTitle(item, group),
                                         amount: amount,
-                                        icon: _urgentIcon(item, group),
-                                        color: _urgentColor(item, group),
-                                        iconWidget: noteIcon,
+                                        icon: _urgentIcon(item),
+                                        color: _urgentColor(item),
+                                        iconWidget:
+                                            noteIcon ?? _urgentAvatar(item, group),
                                       ),
                                     );
                                   },
@@ -748,8 +727,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   groupName: loc.cashBox,
                                   groupCount: 0,
                                   groupAmount: _unallocatedAmount,
-                                  groupColor: Colors.amber,
-                                  groupIcon: LucideIcons.box,
+                                  iconKey: 'lucide:wallet',
                                   percentage: _unallocatedPercentage,
                                 ),
                               ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
@@ -35,8 +37,7 @@ class GroupSettingsProvider extends ChangeNotifier {
         orElse: () => GroupSettings(
           groupId: groupId,
           groupName: groupId,
-          iconCodePoint: 0xe145,
-          colorValue: 0xFF2196F3,
+          iconKey: 'lucide:tag',
           savingsGoalEnabled: false,
           savingsGoalAmount: 0,
         ),
@@ -63,8 +64,8 @@ class GroupSettingsProvider extends ChangeNotifier {
   /// Add a new category group and refresh the list
   Future<GroupSettings?> addGroup({
     required String groupName,
-    required int iconCodePoint,
-    required int colorValue,
+    String? iconKey,
+    String? imagePath,
     bool savingsGoalEnabled = false,
     double savingsGoalAmount = 0,
   }) async {
@@ -72,8 +73,8 @@ class GroupSettingsProvider extends ChangeNotifier {
       final settings = GroupSettings(
         groupId: _nextGroupId(),
         groupName: groupName,
-        iconCodePoint: iconCodePoint,
-        colorValue: colorValue,
+        iconKey: iconKey,
+        imagePath: imagePath,
         savingsGoalEnabled: savingsGoalEnabled,
         savingsGoalAmount: savingsGoalAmount,
       );
@@ -99,9 +100,25 @@ class GroupSettingsProvider extends ChangeNotifier {
     try {
       if (settings.id == null) return;
       await DatabaseHelper.instance.deleteGroupSettings(settings.id!);
+      await _deleteUploadedImage(settings.imagePath);
       await loadGroupSettings();
     } catch (e) {
       debugPrint('Error deleting group settings: $e');
+    }
+  }
+
+  /// Remove an uploaded group image file (bundled assets are left untouched).
+  Future<void> _deleteUploadedImage(String? imagePath) async {
+    if (imagePath == null || imagePath.isEmpty || imagePath.startsWith('assets/')) {
+      return;
+    }
+    try {
+      final file = File(imagePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (e) {
+      debugPrint('Error deleting uploaded group image: $e');
     }
   }
 

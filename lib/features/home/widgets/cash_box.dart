@@ -58,9 +58,8 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
   GroupDragData get _dragData => GroupDragData(
     groupId: cashBoxGroupId,
     groupName: 'Cash Box',
-    groupColor: Colors.amber,
-    groupIcon: LucideIcons.box,
     groupAmount: widget.unallocatedAmount,
+    iconKey: 'lucide:wallet',
   );
 
   @override

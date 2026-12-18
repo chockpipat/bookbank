@@ -13,6 +13,7 @@ import 'package:tangrao/data/db_helper.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/editGroup/group_edit_dialog.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 import 'package:tangrao/Widgets/hasError.dart';
 class EditGroupSgreen extends StatefulWidget {
@@ -26,37 +27,6 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
   List<GroupSettings> _groupSettings = [];
   bool _isLoading = true;
   bool _hasError = false;
-
-  final List<IconData> _availableIcons = [
-    Icons.shopping_cart_rounded,
-    Icons.home_rounded,
-    Icons.directions_car_rounded,
-    Icons.flight_rounded,
-    Icons.movie_rounded,
-    Icons.music_note_rounded,
-    Icons.sports_soccer_rounded,
-    Icons.health_and_safety_rounded,
-    Icons.work_rounded,
-    Icons.school_rounded,
-    Icons.pets_rounded,
-    Icons.bar_chart_rounded,
-    Icons.fastfood_rounded,
-    Icons.coffee_rounded,
-    Icons.card_giftcard_rounded,
-    Icons.celebration_rounded,
-    Icons.favorite_rounded,
-    Icons.fitness_center_rounded,
-    Icons.filter_hdr_rounded,
-    Icons.handyman_outlined,
-  ];
-
-  // ────────── Get Icon from Code Point ──────────
-  IconData _getIconFromCodePoint(int codePoint) {
-    return _availableIcons.firstWhere(
-      (icon) => icon.codePoint == codePoint,
-      orElse: () => Icons.add,
-    );
-  }
 
   @override
   void initState() {
@@ -147,8 +117,7 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
           groupSettings: GroupSettings(
             groupId: '',
             groupName: '',
-            iconCodePoint: Icons.add.codePoint,
-            colorValue: const Color(0xFF2196F3).toARGB32(),
+            iconKey: 'lucide:tag',
             savingsGoalEnabled: false,
             savingsGoalAmount: 0,
           ),
@@ -202,8 +171,6 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
                 final group = _groupSettings[index];
                 return _SwipeableGroupTile(
                   group: group,
-                  groupColor: Color(group.colorValue),
-                  icon: _getIconFromCodePoint(group.iconCodePoint),
                   onEdit: () => _editGroup(group),
                   onDelete: () => _deleteGroup(group),
                 );
@@ -223,15 +190,11 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
 class _SwipeableGroupTile extends StatefulWidget {
   const _SwipeableGroupTile({
     required this.group,
-    required this.groupColor,
-    required this.icon,
     this.onEdit,
     this.onDelete,
   });
 
   final GroupSettings group;
-  final Color groupColor;
-  final IconData icon;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
@@ -361,19 +324,13 @@ class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
                 ),
                 child: ListTile(
                   contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: widget.groupColor),
-                      color: widget.groupColor.withValues(alpha: 0.3),
-                    ),
-                    child: Icon(
-                      widget.icon,
-                      color: widget.groupColor,
-                      size: 18,
-                    ),
+                  leading: GroupAvatar(
+                    iconKey: widget.group.iconKey,
+                    imagePath: widget.group.imagePath,
+                    size: 40,
+                    borderRadius: 10,
+                    backgroundColor: theme.colorScheme.surfaceContainer,
+                    iconColor: theme.colorScheme.primary,
                   ),
                   title: Text(
                     widget.group.groupName,

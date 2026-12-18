@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/dashboard/widgets/dashboard.chart.dart';
 import 'package:tangrao/features/dashboard/widgets/contribution_graph.dart';
 
@@ -30,37 +31,6 @@ class _ChartScreenState extends State<ChartScreen> {
 
   // Total balance
   double _totalBalance = 0;
-
-  final List<IconData> _availableIcons = [
-    Icons.shopping_cart_rounded,
-    Icons.home_rounded,
-    Icons.directions_car_rounded,
-    Icons.flight_rounded,
-    Icons.movie_rounded,
-    Icons.music_note_rounded,
-    Icons.sports_soccer_rounded,
-    Icons.health_and_safety_rounded,
-    Icons.work_rounded,
-    Icons.school_rounded,
-    Icons.pets_rounded,
-    Icons.bar_chart_rounded,
-    Icons.fastfood_rounded,
-    Icons.coffee_rounded,
-    Icons.card_giftcard_rounded,
-    Icons.celebration_rounded,
-    Icons.favorite_rounded,
-    Icons.fitness_center_rounded,
-    Icons.filter_hdr_rounded,
-    Icons.handyman_outlined,
-  ];
-
-  // Helper method to get icon from code point
-  IconData _getIconFromCodePoint(int codePoint) {
-    return _availableIcons.firstWhere(
-      (icon) => icon.codePoint == codePoint,
-      orElse: () => Icons.add,
-    );
-  }
 
   @override
   void initState() {
@@ -105,19 +75,18 @@ class _ChartScreenState extends State<ChartScreen> {
               .map((t) => t.moneyGroup),
         }.toList();
 
-        final categoryIcons = <String, IconData>{};
-        final categoryColors = <String, Color>{};
+        final categoryIcons = <String, Widget>{};
         final categoryNames = <String, String>{};
 
         for (final id in categoryIds) {
           final settings = groupProvider.getGroupSettings(id);
-          categoryIcons[id] = _getIconFromCodePoint(
-            settings?.iconCodePoint ?? Icons.add.codePoint,
+          categoryIcons[id] = GroupAvatar(
+            iconKey: settings?.iconKey,
+            imagePath: settings?.imagePath,
+            size: 20.sp,
+            borderRadius: 6,
+            iconColor: theme.colorScheme.primary,
           );
-          final colorValue = settings?.colorValue ?? 0;
-          categoryColors[id] = colorValue != 0
-              ? Color(colorValue)
-              : Colors.blue;
           categoryNames[id] = settings?.groupName ?? id;
         }
 
@@ -210,7 +179,6 @@ class _ChartScreenState extends State<ChartScreen> {
                         DashboardChart(
                           transactions: _transactions,
                           categoryIcons: categoryIcons,
-                          categoryColors: categoryColors,
                           categoryNames: categoryNames,
                         ),
                         SizedBox(height: 24.h),
