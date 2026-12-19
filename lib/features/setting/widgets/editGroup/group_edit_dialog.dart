@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -315,19 +316,12 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
   Widget _buildUploadContent(ThemeData theme, AppLocalizations loc) {
     return Row(
       children: [
-        GroupAvatar(
-          imagePath: _imagePath,
-          size: 56.w,
-          borderRadius: 12.r,
-          backgroundColor: theme.colorScheme.surfaceContainer,
-        ),
-        SizedBox(width: 12.w),
         Expanded(
           child: SizedBox(
-            height: 44.h,
+            height: 100.h,
             child: OutlinedButton.icon(
               onPressed: _pickUploadImage,
-              icon: Icon(Icons.upload_outlined, size: 18.sp),
+              icon: Icon(LucideIcons.upload, size: 16.sp),
               label: Text(loc.chooseImage, style: TextStyle(fontSize: 12.sp)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: theme.colorScheme.onSurface,
@@ -355,9 +349,9 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
           children: [
             _modeButton(theme, _AvatarMode.icon, loc.icon, Icons.emoji_emotions_outlined),
             SizedBox(width: 8.w),
-            _modeButton(theme, _AvatarMode.appImage, loc.appImage, Icons.photo_library_outlined),
+            _modeButton(theme, _AvatarMode.appImage, loc.appImage, LucideIcons.images),
             SizedBox(width: 8.w),
-            _modeButton(theme, _AvatarMode.upload, loc.uploadImage, Icons.upload_outlined),
+            _modeButton(theme, _AvatarMode.upload, loc.uploadImage, LucideIcons.upload),
           ],
         ),
         SizedBox(height: 12),

@@ -212,6 +212,7 @@ class UrgentItem {
     this.icon,
     this.colorValue,
     this.createdAt,
+    this.sortOrder = 0,
   });
 
   int? id;
@@ -223,6 +224,7 @@ class UrgentItem {
   String? icon; // quick note icon key (e.g. 'lucide:home')
   int? colorValue; // custom ARGB color picked in the confirm popup
   String? createdAt;
+  int sortOrder;
 
   Map<String, dynamic> toMap() {
     return {
@@ -235,6 +237,7 @@ class UrgentItem {
       'icon': icon,
       'colorValue': colorValue,
       'createdAt': createdAt,
+      'sortOrder': sortOrder,
     };
   }
 
@@ -249,6 +252,7 @@ class UrgentItem {
       icon: map['icon'] as String?,
       colorValue: map['colorValue'] as int?,
       createdAt: map['createdAt'] as String?,
+      sortOrder: (map['sortOrder'] as int?) ?? 0,
     );
   }
 
@@ -262,6 +266,7 @@ class UrgentItem {
     String? icon,
     int? colorValue,
     String? createdAt,
+    int? sortOrder,
   }) {
     return UrgentItem(
       id: id ?? this.id,
@@ -273,6 +278,7 @@ class UrgentItem {
       icon: icon ?? this.icon,
       colorValue: colorValue ?? this.colorValue,
       createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 }

@@ -30,7 +30,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 13,
+      version: 14,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -94,7 +94,8 @@ class DatabaseHelper {
         category TEXT NOT NULL,
         icon TEXT,
         colorValue INTEGER,
-        createdAt TEXT
+        createdAt TEXT,
+        sortOrder INTEGER NOT NULL DEFAULT 0
       )
     ''');
     await db.execute('''
@@ -222,6 +223,13 @@ class DatabaseHelper {
       await db.execute(
         'ALTER TABLE urgent_items ADD COLUMN colorValue INTEGER',
       );
+    }
+    if (oldVersion < 14) {
+      await db.execute(
+        'ALTER TABLE urgent_items ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0',
+      );
+      // Keep newest-first display order for existing rows.
+      await db.execute('UPDATE urgent_items SET sortOrder = -id');
     }
     if (oldVersion < 13) {
       // Recreate group_settings: drop colorValue/iconCodePoint, add
@@ -499,24 +507,43 @@ class DatabaseHelper {
 
   // ────────── Urgent Item Operations ──────────
 
-  /// Read all urgent items, newest first
+  /// Read all urgent items in display order (manually sorted, newest first)
   Future<List<UrgentItem>> getUrgentItems() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
       'urgent_items',
-      orderBy: 'id DESC',
+      orderBy: 'sortOrder ASC, id DESC',
     );
     return maps.map((map) => UrgentItem.fromMap(map)).toList();
   }
 
-  /// Insert new urgent item
+  /// Insert new urgent item at the top of the display order
   Future<int> insertUrgentItem(UrgentItem item) async {
     final db = await database;
+    final minResult = await db.rawQuery(
+      'SELECT MIN(sortOrder) AS minOrder FROM urgent_items',
+    );
+    item.sortOrder = ((minResult.first['minOrder'] as int?) ?? 0) - 1;
     return await db.insert(
       'urgent_items',
       item.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  /// Persist the manually reordered urgent items
+  Future<void> updateUrgentItemsOrder(List<UrgentItem> items) async {
+    final db = await database;
+    final batch = db.batch();
+    for (var i = 0; i < items.length; i++) {
+      batch.update(
+        'urgent_items',
+        {'sortOrder': i},
+        where: 'id = ?',
+        whereArgs: [items[i].id],
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   /// Update urgent item by id

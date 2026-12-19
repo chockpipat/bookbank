@@ -82,6 +82,7 @@ class GroupAvatar extends StatelessWidget {
 
     final effectiveIconSize = iconSize ?? size * 0.55;
     final effectiveIconColor = iconColor ?? theme.colorScheme.primary;
+
     return Container(
       width: size,
       height: size,

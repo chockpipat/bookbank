@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:tangrao/Widgets/popup_delete.dart';
 
 import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/data/database.dart';
@@ -105,29 +106,7 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
   Future<void> _confirmDelete(UrgentItem item) async {
     final loc = context.read<LocalizationProvider>().loc;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-        title: Text(loc.confirmDelete),
-        content: Text(loc.confirmDeleteUrgent),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(loc.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: Text(loc.delete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || item.id == null) return;
+    if (item.id == null) return;
 
     await DatabaseHelper.instance.deleteUrgentItem(item.id!);
     if (!mounted) return;
@@ -193,26 +172,38 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
                 ],
               ),
             )
-          : ListView.separated(
+          : ReorderableListView.builder(
+              buildDefaultDragHandles: false,
               padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
               itemCount: _items.length,
-              separatorBuilder: (context, index) => SizedBox(height: 12.h),
+              onReorderItem: _onReorder,
               itemBuilder: (context, index) {
                 final item = _items[index];
-                return _buildItemCard(item);
+                return _buildItemCard(item, index);
               },
             ),
     );
   }
 
+  // ────────── Reorder items ──────────
+  Future<void> _onReorder(int oldIndex, int newIndex) async {
+    setState(() {
+      final item = _items.removeAt(oldIndex);
+      _items.insert(newIndex, item);
+    });
+    await DatabaseHelper.instance.updateUrgentItemsOrder(_items);
+  }
+
   // ────────── Item Card ──────────
-  Widget _buildItemCard(UrgentItem item) {
+  Widget _buildItemCard(UrgentItem item, int index) {
     final theme = Theme.of(context);
     final locProvider = context.read<LocalizationProvider>();
     final loc = locProvider.loc;
     final color = _typeColor(item);
 
     return Container(
+      key: ValueKey(item.id),
+      margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -221,6 +212,19 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
       ),
       child: Row(
         children: [
+          // ────────── Drag handle ──────────
+          ReorderableDragStartListener(
+            index: index,
+            child: Padding(
+              padding: EdgeInsets.only(right: 8.w),
+              child: Icon(
+                LucideIcons.gripVertical,
+                size: 20.sp,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+            ),
+          ),
+
           // ────────── Type icon ──────────
           Container(
             width: 40.w,
@@ -295,7 +299,17 @@ class _UrgentItemsManageScreenState extends State<UrgentItemsManageScreen> {
 
           // Delete button
           IconButton(
-            onPressed: () => _confirmDelete(item),
+            onPressed: () => showDialog(
+              context: context,
+              builder: (context) => PopupDelete(
+                title: loc.confirmDelete,
+                content: loc.confirmDeleteUrgent,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _confirmDelete(item);
+                },
+              ),
+            ),
             icon: Icon(LucideIcons.trash2, size: 18.sp),
             color: Colors.red,
             tooltip: loc.delete,
@@ -413,6 +427,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
       icon: _iconKey,
       colorValue: _selectedColor?.toARGB32() ?? widget.item.colorValue,
       createdAt: widget.item.createdAt,
+      sortOrder: widget.item.sortOrder,
     );
 
     await DatabaseHelper.instance.updateUrgentItem(updated);

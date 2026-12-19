@@ -88,7 +88,8 @@ class _GroupCardState extends State<GroupCard>
     imagePath: widget.imagePath,
   );
 
-  bool get _hasImage => widget.imagePath != null && widget.imagePath!.isNotEmpty;
+  bool get _hasImage =>
+      widget.imagePath != null && widget.imagePath!.isNotEmpty;
 
   /// Background layer: group image with gradient, or light surface for icon mode.
   Widget _buildBackground(ThemeData theme) {
@@ -175,11 +176,17 @@ class _GroupCardState extends State<GroupCard>
                     child: _buildBackground(theme),
                   ),
                 ),
+
                 if (iconOverlay != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14.r),
-                    child: iconOverlay,
+                  Positioned(
+                    top: 12.h,
+                    left: 8.w,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7.r),
+                      child: iconOverlay,
+                    ),
                   ),
+
                 Positioned.fill(
                   child: Align(
                     alignment: Alignment.bottomLeft,
@@ -255,24 +262,27 @@ class _GroupCardState extends State<GroupCard>
           width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: theme.colorScheme.secondary,
-              width: 3.w,
-            ),
+            border: Border.all(color: theme.colorScheme.secondary, width: 3.w),
           ),
           child: Stack(
             children: [
               Positioned.fill(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(10.r),
                   child: _buildBackground(theme),
                 ),
               ),
+
               if (iconOverlay != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14.r),
-                  child: iconOverlay,
+                Positioned(
+                  top: 12.h,
+                  left: 8.w,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(7.r),
+                    child: iconOverlay,
+                  ),
                 ),
+
               Positioned.fill(
                 child: Align(
                   alignment: Alignment.bottomLeft,
@@ -334,10 +344,7 @@ class _CardContent extends StatelessWidget {
       children: [
         Text(
           groupName,
-          style: TextStyle(
-            color: textColor,
-            fontSize: 12.sp,
-          ),
+          style: TextStyle(color: textColor, fontSize: 12.sp),
         ),
 
         Row(
@@ -355,10 +362,7 @@ class _CardContent extends StatelessWidget {
             if (savingsGoalEnabled && savingsGoalAmount > 0) ...[
               Text(
                 locProvider.formatAmount(savingsGoalAmount),
-                style: TextStyle(
-                  color: subtitleColor,
-                  fontSize: 11.sp,
-                ),
+                style: TextStyle(color: subtitleColor, fontSize: 11.sp),
               ),
             ],
           ],
@@ -370,7 +374,7 @@ class _CardContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(4.r),
+                borderRadius: BorderRadius.circular(20.r),
                 child: LinearProgressIndicator(
                   value: (groupAmount / savingsGoalAmount).clamp(0.0, 1.0),
                   backgroundColor: isOnImage

@@ -260,6 +260,7 @@ class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
             children: [
               Icon(icon, color: color, size: 16.sp),
               SizedBox(height: 4.h),
+
               Text(
                 label,
                 style: TextStyle(fontSize: 12.sp, color: color),
@@ -295,6 +296,7 @@ class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
                       color: theme.colorScheme.primary,
                       onTap: widget.onEdit,
                     ),
+
                     _buildActionButton(
                       icon: LucideIcons.trash2,
                       label: loc.delete,
@@ -329,7 +331,7 @@ class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
                     imagePath: widget.group.imagePath,
                     size: 40,
                     borderRadius: 10,
-                    backgroundColor: theme.colorScheme.surfaceContainer,
+                    backgroundColor: theme.scaffoldBackgroundColor,
                     iconColor: theme.colorScheme.primary,
                   ),
                   title: Text(
