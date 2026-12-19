@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 // ────────── theme & localization ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
 
+const double _calendarUiScale = 0.7;
+
 // ────────── Functions ──────────
 Future<void> showSelectDateTime({
   required BuildContext context,
@@ -51,6 +53,25 @@ class _SelectDateTimeState extends State<SelectDateTime> {
   Widget build(BuildContext context) {
     final locProvider = Provider.of<LocalizationProvider>(context);
     final loc = locProvider.loc;
+    final mainColor = Theme.of(
+      context,
+    ).colorScheme.onPrimary.withValues(alpha: 0.3);
+    final monthPickerDecoration =
+        CalendarMonthPickerDecoration.withDynamicColor(
+          context,
+          mainColor: mainColor,
+        );
+    TextStyle dayTextStyle(CalendarMonthPickerDayStyle style) =>
+        style.textStyle.copyWith(fontSize: (16 / _calendarUiScale).sp);
+    final mediaQuery = MediaQuery.of(context);
+    final weekdayDecoration = CalendarWeekdayDecoration.withDynamicColor(
+      context,
+    );
+    final headerDecoration = CalendarHeaderDecoration.withDynamicColor(
+      context,
+      mainColor: mainColor,
+    );
+    final footerDecoration = CalendarFooterDecoration.withDynamicColor(context);
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
@@ -65,19 +86,77 @@ class _SelectDateTimeState extends State<SelectDateTime> {
       backgroundColor: Theme.of(context).colorScheme.primary,
       content: SizedBox(
         width: 400.w,
-        child: CupertinoCalendar(
-          minimumDateTime: DateTime.now().subtract(const Duration(days: 365)),
-          maximumDateTime: DateTime.now().add(const Duration(days: 365)),
-          initialDateTime: _selectedDateTime ?? DateTime.now(),
-          currentDateTime: DateTime.now(),
-          timeLabel: loc.time,
-          mode: CupertinoCalendarMode.dateTime,
-          mainColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.3),
-          onDateTimeChanged: (dateTime) {
-            setState(() {
-              _selectedDateTime = dateTime;
-            });
-          },
+        child: MediaQuery(
+          data: mediaQuery.copyWith(
+            textScaler: TextScaler.linear(
+              mediaQuery.textScaler.scale(1.0) * _calendarUiScale,
+            ),
+          ),
+          child: CupertinoCalendar(
+            minimumDateTime: DateTime.now().subtract(const Duration(days: 365)),
+            maximumDateTime: DateTime.now().add(const Duration(days: 365)),
+            initialDateTime: _selectedDateTime ?? DateTime.now(),
+            currentDateTime: DateTime.now(),
+            timeLabel: loc.time,
+            mode: CupertinoCalendarMode.dateTime,
+            mainColor: mainColor,
+            monthPickerDecoration: monthPickerDecoration.copyWith(
+              defaultDayStyle: CalendarMonthPickerDefaultDayStyle(
+                textStyle: dayTextStyle(monthPickerDecoration.defaultDayStyle!),
+              ),
+              currentDayStyle: CalendarMonthPickerCurrentDayStyle(
+                textStyle: dayTextStyle(monthPickerDecoration.currentDayStyle!),
+              ),
+              selectedDayStyle: CalendarMonthPickerSelectedDayStyle(
+                textStyle: dayTextStyle(
+                  monthPickerDecoration.selectedDayStyle!,
+                ),
+                backgroundCircleColor: monthPickerDecoration
+                    .selectedDayStyle!
+                    .backgroundCircleColor,
+              ),
+              selectedCurrentDayStyle:
+                  CalendarMonthPickerSelectedCurrentDayStyle(
+                    textStyle: dayTextStyle(
+                      monthPickerDecoration.selectedCurrentDayStyle!,
+                    ),
+                    backgroundCircleColor: monthPickerDecoration
+                        .selectedCurrentDayStyle!
+                        .backgroundCircleColor,
+                  ),
+              disabledDayStyle: CalendarMonthPickerDisabledDayStyle(
+                textStyle: dayTextStyle(
+                  monthPickerDecoration.disabledDayStyle!,
+                ),
+              ),
+            ),
+            weekdayDecoration: weekdayDecoration.copyWith(
+              textStyle: weekdayDecoration.textStyle.copyWith(
+                fontSize: (10 / _calendarUiScale).sp,
+              ),
+            ),
+            headerDecoration: headerDecoration.copyWith(
+              monthDateStyle: headerDecoration.monthDateStyle.copyWith(
+                fontSize: (14 / _calendarUiScale).sp,
+              ),
+            ),
+            footerDecoration: footerDecoration.copyWith(
+              timeLabelStyle: footerDecoration.timeLabelStyle.copyWith(
+                fontSize: (14 / _calendarUiScale).sp,
+              ),
+              timeStyle: footerDecoration.timeStyle.copyWith(
+                fontSize: (17 / _calendarUiScale).sp,
+              ),
+              dayPeriodTextStyle: footerDecoration.dayPeriodTextStyle.copyWith(
+                fontSize: (13 / _calendarUiScale).sp,
+              ),
+            ),
+            onDateTimeChanged: (dateTime) {
+              setState(() {
+                _selectedDateTime = dateTime;
+              });
+            },
+          ),
         ),
       ),
 
@@ -89,7 +168,7 @@ class _SelectDateTimeState extends State<SelectDateTime> {
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
             minimumSize: Size(80.w, 50.h),
           ),
-          child: Text(loc.cancel),
+          child: Text(loc.cancel, style: TextStyle(fontSize: 12.sp)),
         ),
         SizedBox(width: 4.w),
 
@@ -108,7 +187,7 @@ class _SelectDateTimeState extends State<SelectDateTime> {
             ),
             minimumSize: Size(80.w, 50.h),
           ),
-          child: Text(loc.confirm),
+          child: Text(loc.confirm, style: TextStyle(fontSize: 12.sp)),
         ),
       ],
     );

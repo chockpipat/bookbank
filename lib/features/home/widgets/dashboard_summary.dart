@@ -98,7 +98,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 8.h),
 
                     // ────────── Balance Display Container ──────────
                     Container(
@@ -172,16 +172,6 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                               ),
                             ],
                           ),
-                        ),
-                        const Spacer(),
-
-                        TextButton.icon(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                          ),
-                          icon: Icon(LucideIcons.chevronDown),
-                          label: Text('USD', style: TextStyle(fontSize: 12.sp)),
                         ),
                       ],
                     ),

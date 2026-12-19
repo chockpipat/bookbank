@@ -143,11 +143,13 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
           onPressed: () => Navigator.pop(context),
           icon: Icon(LucideIcons.chevronLeft, size: 28.sp),
         ),
+
         title: Text(
           loc.editGroup,
           style: TextStyle(fontSize: 14.sp),
         ),
       ),
+
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _hasError
@@ -176,6 +178,7 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
                 );
               },
             ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: _addGroup,
         backgroundColor: theme.colorScheme.primary,
@@ -309,6 +312,7 @@ class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
             ),
           ),
 
+          // ────────── Main content (swipeable) ──────────
           GestureDetector(
             onHorizontalDragUpdate: _onHorizontalDragUpdate,
             onHorizontalDragEnd: _onHorizontalDragEnd,

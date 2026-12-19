@@ -465,13 +465,14 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 // ────────── Amount ──────────
                 TextFormField(
                   controller: _amountController,
+                  style: TextStyle(fontSize: 12.sp),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   decoration: InputDecoration(
                     labelText: loc.amount,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.r),
+                      borderRadius: BorderRadius.circular(7.r),
                     ),
                   ),
                   validator: (value) {
@@ -487,6 +488,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 // ────────── Note ──────────
                 TextFormField(
                   controller: _noteController,
+                  style: TextStyle(fontSize: 12.sp),
                   decoration: InputDecoration(
                     labelText: loc.note,
                     border: OutlineInputBorder(
@@ -499,6 +501,10 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 // ────────── Money position (account) ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _account,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: theme.colorScheme.onSurface,
+                  ),
                   decoration: InputDecoration(
                     labelText: loc.moneyPosition,
                     border: OutlineInputBorder(
@@ -518,6 +524,10 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 // ────────── Income / Expense ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _moneyType,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: theme.colorScheme.onSurface,
+                  ),
                   decoration: InputDecoration(
                     labelText: loc.type,
                     border: OutlineInputBorder(
@@ -540,6 +550,10 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                 // ────────── Category ──────────
                 DropdownButtonFormField<String>(
                   initialValue: _category,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: theme.colorScheme.onSurface,
+                  ),
                   decoration: InputDecoration(
                     labelText: loc.category,
                     border: OutlineInputBorder(
@@ -652,11 +666,11 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
 
       actions: [
         SizedBox(
-          width: 100.w,
+          width: 80.w,
           height: 50.h,
           child: TextButton(
             onPressed: _saving ? null : () => Navigator.pop(context, false),
-            child: Text(loc.cancel),
+            child: Text(loc.cancel, style: TextStyle(fontSize: 12.sp)),
           ),
         ),
 
@@ -680,7 +694,7 @@ class _UrgentItemEditDialogState extends State<_UrgentItemEditDialog> {
                       color: theme.colorScheme.onPrimary,
                     ),
                   )
-                : Text(loc.save),
+                : Text(loc.save, style: TextStyle(fontSize: 12.sp)),
           ),
         ),
       ],

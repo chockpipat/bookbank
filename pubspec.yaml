@@ -71,6 +71,7 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "lib/core/icons/tangrao_logo1.png"
+  remove_alpha_ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -120,7 +120,7 @@ class _ProgramCard extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 12.sp,
+                    fontSize: 11.sp,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
@@ -178,7 +178,7 @@ class _ExpenseCategory extends StatelessWidget {
           SizedBox(width: 8.w),
 
           SizedBox(
-            width: 90.w,
+            width: 80.w,
             child: Text(
               category,
               maxLines: 1,

@@ -21,13 +21,13 @@ class UrgentItems extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 90.w,
-      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 8),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: color, width: 2.w),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           iconWidget ?? Icon(icon, color: Colors.white, size: 20.sp),
           SizedBox(height: 8.h),

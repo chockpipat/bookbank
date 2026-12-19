@@ -278,11 +278,11 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
 
       actions: [
         SizedBox(
-          width: 100.w,
+          width: 80.w,
           height: 50.h,
           child: TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(loc.cancel),
+            child: Text(loc.cancel, style: TextStyle(fontSize: 12.sp)),
           ),
         ),
 
@@ -304,7 +304,7 @@ class _ConfirmTransactionDialogState extends State<ConfirmTransactionDialog> {
                 borderRadius: BorderRadius.circular(7.r),
               ),
             ),
-            child: Text(loc.confirm),
+            child: Text(loc.confirm, style: TextStyle(fontSize: 12.sp)),
           ),
         ),
       ],

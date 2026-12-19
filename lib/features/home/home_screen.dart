@@ -181,11 +181,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           SizedBox(
-            width: 100.w,
+            width: 80.w,
             height: 50.h,
             child: TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(loc.cancel),
+              child: Text(loc.cancel, style: TextStyle(fontSize: 12.sp)),
             ),
           ),
 
@@ -200,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(7.r),
                 ),
               ),
-              child: Text(loc.confirm),
+              child: Text(loc.confirm, style: TextStyle(fontSize: 12.sp)),
             ),
           ),
         ],
@@ -236,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
           children: [
-            Icon( 
+            Icon(
               Icons.check_circle_outline,
               color: AppColors.background,
               size: 20.sp,
@@ -515,10 +515,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // ────────── Content ──────────
                     Transform.translate(
-                      offset: Offset(0, -20.h),
+                      offset: Offset(0, -10.h),
                       child: Container(
                         width: double.infinity,
-                        padding: EdgeInsets.fromLTRB(20.w, 70.h, 20.w, 90.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 75.h, 20.w, 90.h),
                         decoration: BoxDecoration(
                           color: theme.scaffoldBackgroundColor,
                           borderRadius: BorderRadius.only(
@@ -697,7 +697,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         icon: _urgentIcon(item),
                                         color: _urgentColor(item),
                                         iconWidget:
-                                            noteIcon ?? _urgentAvatar(item, group),
+                                            noteIcon ??
+                                            _urgentAvatar(item, group),
                                       ),
                                     );
                                   },

@@ -185,7 +185,6 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
   }
 
   // ────────── Avatar section builders ──────────
-
   Widget _modeButton(
     ThemeData theme,
     _AvatarMode mode,
@@ -221,6 +220,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                     : theme.colorScheme.onSurface,
               ),
               SizedBox(width: 6.w),
+
               Flexible(
                 child: Text(
                   label,
@@ -240,6 +240,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
     );
   }
 
+  // ────────── Icon content ──────────
   Widget _buildIconContent(ThemeData theme, AppLocalizations loc) {
     return Row(
       children: [
@@ -266,6 +267,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
     );
   }
 
+  // ────────── App image content ──────────
   Widget _buildAppImageContent(ThemeData theme) {
     return SizedBox(
       height: 200.h,
@@ -313,7 +315,90 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
     );
   }
 
+  // ────────── Upload content ──────────
   Widget _buildUploadContent(ThemeData theme, AppLocalizations loc) {
+    if (_imagePath != null && _imagePath!.isNotEmpty) {
+      return SizedBox(
+        height: 150.h,
+        child: Stack(
+          children: [
+            // Background image
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: Image.file(
+                  File(_imagePath!),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Close button
+            Positioned(
+              top: 6,
+              right: 6,
+              child: GestureDetector(
+                onTap: () => setState(() => _imagePath = null),
+                child: Container(
+                  padding: EdgeInsets.all(4.r),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface.withValues(alpha: 0.9),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: theme.colorScheme.outline),
+                  ),
+                  child: Icon(
+                    Icons.close,
+                    size: 14.sp,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+
+            // Upload button
+            Positioned(
+              bottom: 6,
+              left: 6,
+              right: 6,
+              child: SizedBox(
+                height: 36.h,
+                child: OutlinedButton.icon(
+                  onPressed: _pickUploadImage,
+                  icon: Icon(LucideIcons.upload, size: 14.sp),
+                  label: Text(
+                    loc.chooseImage,
+                    style: TextStyle(fontSize: 11.sp),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onSurface,
+                    side: BorderSide(color: theme.colorScheme.outline),
+                    backgroundColor: theme.colorScheme.surface.withValues(
+                      alpha: 0.9,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // ────────── Upload button ──────────
     return Row(
       children: [
         Expanded(
@@ -337,6 +422,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
     );
   }
 
+  // ────────── Avatar section ──────────
   Widget _buildAvatarSection(ThemeData theme, AppLocalizations loc) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,19 +430,34 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
         Text(loc.avatar, style: TextStyle(fontSize: AppSize.xs.sp)),
         SizedBox(height: 8),
 
-        // ────────── Mode selector ──────────
+        // Mode selector
         Row(
           children: [
-            _modeButton(theme, _AvatarMode.icon, loc.icon, Icons.emoji_emotions_outlined),
+            _modeButton(
+              theme,
+              _AvatarMode.icon,
+              loc.icon,
+              Icons.emoji_emotions_outlined,
+            ),
             SizedBox(width: 8.w),
-            _modeButton(theme, _AvatarMode.appImage, loc.appImage, LucideIcons.images),
+            _modeButton(
+              theme,
+              _AvatarMode.appImage,
+              loc.appImage,
+              LucideIcons.images,
+            ),
             SizedBox(width: 8.w),
-            _modeButton(theme, _AvatarMode.upload, loc.uploadImage, LucideIcons.upload),
+            _modeButton(
+              theme,
+              _AvatarMode.upload,
+              loc.uploadImage,
+              LucideIcons.upload,
+            ),
           ],
         ),
         SizedBox(height: 12),
 
-        // ────────── Mode content ──────────
+        // Mode content
         switch (_avatarMode) {
           _AvatarMode.icon => _buildIconContent(theme, loc),
           _AvatarMode.appImage => _buildAppImageContent(theme),
@@ -400,7 +501,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
               children: [
                 InkWell(
                   onTap: () => Navigator.of(context).pop(),
-                  child: Icon(Icons.close, color: AppColors.grey),
+                  child: Icon(Icons.close, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
@@ -462,6 +563,8 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                 Transform.scale(
                   scale: 0.8,
                   child: Switch(
+                    padding: EdgeInsets.zero,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     value: _savingsGoalEnabled,
                     onChanged: (value) {
                       setState(() {
@@ -480,7 +583,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                 ),
               ],
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 8),
 
             // ────────── Savings Goal Amount ──────────
             if (_savingsGoalEnabled) ...[
@@ -488,7 +591,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                 loc.savingsGoalAmount,
                 style: TextStyle(
                   fontSize: AppSize.xs.sp,
-                  color: AppColors.grey,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               SizedBox(height: 8),
@@ -547,12 +650,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: Text(
-                  loc.save,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                  ),
-                ),
+                child: Text(loc.save, style: TextStyle(fontSize: 14.sp)),
               ),
             ),
           ],
