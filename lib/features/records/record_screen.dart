@@ -5,8 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-// ────────── Theme & Localization ──────────
-import 'package:tangrao/core/theme/app_theme.dart';
+// ────────── Localization ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Database ──────────
@@ -274,6 +273,130 @@ class _RecordScreenState extends State<RecordScreen> {
     );
   }
 
+  // ────────── Search Bar ──────────
+  Widget _buildSearchBar() {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final loc = Provider.of<LocalizationProvider>(context, listen: false).loc;
+
+    return Container(
+      height: 48.h,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(50.r),
+        color: theme.colorScheme.surface,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // ────────── Search Icon ──────────
+          Icon(Icons.search, size: 20.sp, color: theme.iconTheme.color),
+          SizedBox(width: 8.w),
+
+          // ────────── Search Input ──────────
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              style: textTheme.bodySmall?.copyWith(fontSize: 12.sp),
+              decoration: InputDecoration(
+                hintText: loc.search,
+                hintStyle: textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  fontSize: 12.sp,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+
+          // ────────── Clear Search Button ──────────
+          if (_searchController.text.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                _searchController.clear();
+                setState(() {});
+              },
+              child: Icon(
+                Icons.close,
+                size: 18.sp,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ────────── Multi-select Bar ──────────
+  Widget _buildMultiSelectBar() {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final loc = Provider.of<LocalizationProvider>(context, listen: false).loc;
+
+    return Container(
+      height: 48.h,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(50.r),
+        color: theme.colorScheme.primary,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // ────────── Selected Count ──────────
+          Text(
+            '${_selectedIds.length} ${loc.selected}',
+            style: textTheme.bodyMedium?.copyWith(
+              color: theme.scaffoldBackgroundColor,
+            ),
+          ),
+          const Spacer(),
+
+          // ────────── Close Button ──────────
+          InkWell(
+            onTap: _clearSelection,
+            borderRadius: BorderRadius.circular(20.r),
+            child: Padding(
+              padding: EdgeInsets.all(8.w),
+              child: Icon(
+                Icons.close,
+                size: 20.sp,
+                color: theme.scaffoldBackgroundColor,
+              ),
+            ),
+          ),
+          SizedBox(width: 8.w),
+
+          // ────────── Delete Button ──────────
+          InkWell(
+            onTap: _deleteSelectedRecords,
+            borderRadius: BorderRadius.circular(20.r),
+            child: Padding(
+              padding: EdgeInsets.all(8.w),
+              child: Icon(Icons.delete, size: 20.sp, color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredTransactions;
@@ -284,20 +407,33 @@ class _RecordScreenState extends State<RecordScreen> {
       builder: (context, groupProvider, locProvider, child) {
         final loc = locProvider.loc;
         return Scaffold(
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              return Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 100.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ────────── Header ──────────
-                    Row(
+          body: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ────────── Header ──────────
+                  Container(
+                    padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 16.h),
+                    height: 120.h,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('lib/core/images/test.jpeg'),
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(
+                          Colors.black.withValues(alpha: 0.2),
+                          BlendMode.darken,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
                           LucideIcons.layoutList,
                           size: 24.sp,
-                          color: theme.iconTheme.color,
+                          color: theme.colorScheme.onPrimary,
                         ),
                         SizedBox(width: 16.w),
 
@@ -307,7 +443,8 @@ class _RecordScreenState extends State<RecordScreen> {
                             Text(
                               loc.record,
                               style: textTheme.bodyMedium?.copyWith(
-                                fontSize: AppSize.l.sp,
+                                fontSize: 16.sp,
+                                color: theme.colorScheme.onPrimary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -315,8 +452,8 @@ class _RecordScreenState extends State<RecordScreen> {
                             Text(
                               loc.transactionHistory,
                               style: textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.5,
+                                color: theme.colorScheme.onPrimary.withValues(
+                                  alpha: 0.8,
                                 ),
                                 fontSize: 12.sp,
                               ),
@@ -346,7 +483,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                 : LucideIcons.filterX,
                             size: 18.sp,
                             color: _filters.isAll
-                                ? theme.colorScheme.onSurface
+                                ? theme.colorScheme.onPrimary
                                 : theme.colorScheme.primary,
                           ),
                         ),
@@ -373,7 +510,7 @@ class _RecordScreenState extends State<RecordScreen> {
                             size: 18.sp,
                             color: _selectedDateTime != null
                                 ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurface,
+                                : theme.colorScheme.onPrimary,
                           ),
                         ),
 
@@ -393,168 +530,68 @@ class _RecordScreenState extends State<RecordScreen> {
                           ),
                       ],
                     ),
-                    SizedBox(height: 16.h),
-
-                    // ────────── Multi-select Mode ──────────
-                    if (_isMultiSelectMode)
-                      Container(
-                        height: 48.h,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  ),
+                  // ────────── Content ──────────
+                  Expanded(
+                    child: Transform.translate(
+                      offset: Offset(0, -10.h),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 80.h),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50.r),
-                          color: theme.colorScheme.primary,
-                        ),
-                        child: Row(
-                          children: [
-                            // ────────── Selected Count ──────────
-                            Text(
-                              '${_selectedIds.length} ${loc.selected}',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: theme.scaffoldBackgroundColor,
-                              ),
-                            ),
-                            const Spacer(),
-
-                            // ────────── Close Button ──────────
-                            InkWell(
-                              onTap: _clearSelection,
-                              borderRadius: BorderRadius.circular(20.r),
-                              child: Padding(
-                                padding: EdgeInsets.all(8.w),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 20.sp,
-                                  color: theme.scaffoldBackgroundColor,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 8.w),
-
-                            // ────────── Delete Button ──────────
-                            InkWell(
-                              onTap: _deleteSelectedRecords,
-                              borderRadius: BorderRadius.circular(20.r),
-                              child: Padding(
-                                padding: EdgeInsets.all(8.w),
-                                child: Icon(
-                                  Icons.delete,
-                                  size: 20.sp,
-                                  color: Colors.red,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Row(
-                        children: [
-                          // ────────── Search Bar ──────────
-                          Expanded(
-                            child: Container(
-                              height: 48.h,
-                              padding: EdgeInsets.symmetric(horizontal: 16.w),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: theme.colorScheme.outlineVariant,
-                                ),
-                                borderRadius: BorderRadius.circular(50.r),
-                                color: theme.colorScheme.surface,
-                              ),
-                              child: Row(
-                                children: [
-                                  // ────────── Search Icon ──────────
-                                  Icon(
-                                    Icons.search,
-                                    size: 20.sp,
-                                    color: theme.iconTheme.color,
-                                  ),
-                                  SizedBox(width: 8.w),
-
-                                  // ────────── Search Input ──────────
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _searchController,
-                                      style: textTheme.bodySmall?.copyWith(
-                                        fontSize: 12.sp,
-                                      ),
-                                      decoration: InputDecoration(
-                                        hintText: loc.search,
-                                        hintStyle: textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: theme.colorScheme.onSurface
-                                                  .withValues(alpha: 0.5),
-                                              fontSize: 12.sp,
-                                            ),
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                      ),
-                                      onChanged: (_) => setState(() {}),
-                                    ),
-                                  ),
-
-                                  // ────────── Clear Search Button ──────────
-                                  if (_searchController.text.isNotEmpty)
-                                    GestureDetector(
-                                      onTap: () {
-                                        _searchController.clear();
-                                        setState(() {});
-                                      },
-                                      child: Icon(
-                                        Icons.close,
-                                        size: 18.sp,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.5),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
+                          color: theme.scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(14.r),
+                            topRight: Radius.circular(14.r),
                           ),
-                        ],
-                      ),
-                    SizedBox(height: 18.h),
-
-                    // ────────── Records List ──────────
-                    Expanded(
-                      child: _isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : _hasError
-                          // ────────── Error State ──────────
-                          ? Haserror(loadData: _loadData)
-                          : filtered.isEmpty
-                          // ────────── Empty State ──────────
-                          ? Center(
-                              child: Text(
-                                loc.noRecord,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.5,
+                        ),
+                        child: _isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : _hasError
+                            // ────────── Error State ──────────
+                            ? Haserror(loadData: _loadData)
+                            : filtered.isEmpty
+                            // ────────── Empty State ──────────
+                            ? Center(
+                                child: Text(
+                                  loc.noRecord,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.5),
                                   ),
                                 ),
+                              )
+                            // ────────── Records List ──────────
+                            : ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemCount: filtered.length,
+                                itemBuilder: (context, index) {
+                                  final showDateHeader =
+                                      index == 0 ||
+                                      filtered[index - 1].date !=
+                                          filtered[index].date;
+                                  return _buildRecordRow(
+                                    filtered[index],
+                                    showDateHeader: showDateHeader,
+                                  );
+                                },
                               ),
-                            )
-                          // ────────── Records List ──────────
-                          : ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemCount: filtered.length,
-                              itemBuilder: (context, index) {
-                                final showDateHeader =
-                                    index == 0 ||
-                                    filtered[index - 1].date !=
-                                        filtered[index].date;
-                                return _buildRecordRow(
-                                  filtered[index],
-                                  showDateHeader: showDateHeader,
-                                );
-                              },
-                            ),
+                      ),
                     ),
-                  ],
-                ),
-              );
-            },
+                  ),
+                ],
+              ),
+
+              // ────────── Floating Search / Multi-select Bar ──────────
+              Positioned(
+                top: 90.h,
+                left: 20.w,
+                right: 20.w,
+                child: _isMultiSelectMode
+                    ? _buildMultiSelectBar()
+                    : _buildSearchBar(),
+              ),
+            ],
           ),
         );
       },
