@@ -8,10 +8,10 @@ import 'package:provider/provider.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/dashboard/widgets/dashboard.chart.dart';
+import 'package:tangrao/features/dashboard/widgets/expense_pie_chart.dart';
 import 'package:tangrao/features/dashboard/widgets/contribution_graph.dart';
 
 // ────────── Database ──────────
-import 'package:tangrao/utils/calculations.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
 
@@ -29,9 +29,6 @@ class ChartScreen extends StatefulWidget {
 class _ChartScreenState extends State<ChartScreen> {
   List<MyData> _transactions = [];
 
-  // Total balance
-  double _totalBalance = 0;
-
   @override
   void initState() {
     super.initState();
@@ -44,15 +41,7 @@ class _ChartScreenState extends State<ChartScreen> {
     if (!mounted) return;
     setState(() {
       _transactions = data;
-      _calculateData();
     });
-  }
-
-  void _calculateData() {
-    final calc = FinancialCalculations(_transactions);
-
-    // Calculate total balance
-    _totalBalance = calc.sumAll().toDouble();
   }
 
   @override
@@ -97,82 +86,57 @@ class _ChartScreenState extends State<ChartScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(24.r),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 50.h),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ────────── Header ──────────
-                          Row(
-                            children: [
-                              Icon(
-                                LucideIcons.chartNoAxesCombined,
-                                size: 24.sp,
-                                color: theme.iconTheme.color,
-                              ),
-                              SizedBox(width: 16.w),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 50.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ────────── Header ──────────
+                        Row(
+                          children: [
+                            Icon(
+                              LucideIcons.chartNoAxesCombined,
+                              size: 24.sp,
+                              color: theme.iconTheme.color,
+                            ),
+                            SizedBox(width: 16.w),
 
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    loc.dashboard,
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      fontSize: AppSize.l.sp,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-
-                                  Text(
-                                    loc.viewStats,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      fontSize: AppSize.xs.sp,
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: 0.5),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 24.h),
-
-                          // ────────── Total Balance ──────────
-                          Center(
-                            child: Column(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  loc.totalBalance,
+                                  loc.dashboard,
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.5),
-                                    fontSize: AppSize.xs.sp,
+                                    fontSize: AppSize.l.sp,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
+
                                 Text(
-                                  locProvider.formatAmount(_totalBalance),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: theme.colorScheme.onSurface,
-                                    fontSize: AppSize.l.sp,
+                                  loc.viewStats,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    fontSize: AppSize.xs.sp,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.5),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                        SizedBox(height: 24.h),
+
+                        // ────────── Pie chart ──────────
+                        ExpensePieChart(
+                          transactions: _transactions,
+                          categoryNames: categoryNames,
+                        ),
+                      ],
                     ),
                   ),
 
                   Padding(
-                    padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
+                    padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
                     child: Column(
                       children: [
                         // ────────── Chart ──────────

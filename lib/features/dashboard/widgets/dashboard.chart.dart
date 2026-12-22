@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/Widgets/dashboard_range_picker.dart';
+import 'package:tangrao/features/dashboard/widgets/dashboard_period.dart';
 
 // ────────── Data ──────────
 import 'package:tangrao/data/database.dart';
@@ -29,51 +30,6 @@ class DashboardChart extends StatefulWidget {
 
   @override
   State<DashboardChart> createState() => _DashboardChartState();
-}
-
-// ────────── Date range button ──────────
-class _DateRangeButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String? label;
-  final bool isSelected;
-
-  const _DateRangeButton({
-    required this.onPressed,
-    this.label,
-    this.isSelected = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 1.w),
-      child: IconButton(
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          backgroundColor: isSelected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.surfaceContainer,
-          foregroundColor: isSelected
-              ? theme.colorScheme.surface
-              : theme.colorScheme.onSurface,
-        ),
-        icon: label == null
-            ? Icon(LucideIcons.calendar, size: 18.w)
-            : Text(
-                label ?? '',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected
-                      ? theme.colorScheme.surfaceContainer
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-      ),
-    );
-  }
 }
 
 // ────────── Program card ──────────
@@ -240,138 +196,15 @@ class _ExpenseCategory extends StatelessWidget {
 
 // ────────── Chart state ──────────
 
-class _DashboardChartState extends State<DashboardChart> {
+class _DashboardChartState extends State<DashboardChart>
+    with DashboardPeriodMixin<DashboardChart> {
   static const _incomeColor = Color(0xFF12A837);
   static const _expenseColor = Color(0xFFFF0000);
-
-  DashboardPickMode _mode = DashboardPickMode.day;
-  late DateTime _periodStart;
-  late DateTime _periodEnd;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectCurrentPeriod();
-  }
-
-  // ────────── Period helpers ──────────
-
-  void _selectCurrentPeriod() {
-    final now = DateTime.now();
-    switch (_mode) {
-      case DashboardPickMode.day:
-        _periodStart = DateTime(now.year, now.month, now.day);
-        _periodEnd = _periodStart;
-      case DashboardPickMode.month:
-        _periodStart = DateTime(now.year, now.month);
-        _periodEnd = DateTime(now.year, now.month + 1, 0);
-      case DashboardPickMode.year:
-        _periodStart = DateTime(now.year);
-        _periodEnd = DateTime(now.year, 12, 31);
-    }
-  }
-
-  void _onModeChanged(DashboardPickMode mode) {
-    setState(() {
-      _mode = mode;
-      _selectCurrentPeriod();
-    });
-  }
-
-  Future<void> _openPicker() async {
-    final result = await showDashboardRangePicker(
-      context,
-      mode: _mode,
-      initialStart: _periodStart,
-      initialEnd: _periodEnd == _periodStart ? null : _periodEnd,
-    );
-    if (result == null || !mounted) return;
-
-    setState(() {
-      switch (_mode) {
-        case DashboardPickMode.day:
-          _periodStart = DateTime(
-            result.start.year,
-            result.start.month,
-            result.start.day,
-          );
-          _periodEnd = DateTime(
-            result.end.year,
-            result.end.month,
-            result.end.day,
-          );
-        case DashboardPickMode.month:
-          _periodStart = DateTime(result.start.year, result.start.month);
-          _periodEnd = DateTime(result.end.year, result.end.month + 1, 0);
-        case DashboardPickMode.year:
-          _periodStart = DateTime(result.start.year);
-          _periodEnd = DateTime(result.start.year, 12, 31);
-      }
-    });
-  }
-
-  // ────────── Data helpers ──────────
-
-  DateTime? _parseDate(MyData t) {
-    final raw = t.date;
-    if (raw == null || raw.isEmpty) return null;
-    final d = DateTime.tryParse(raw);
-    if (d == null) return null;
-    return DateTime(d.year, d.month, d.day);
-  }
-
-  bool _inRange(MyData t) {
-    final d = _parseDate(t);
-    if (d == null) return false;
-    return !d.isBefore(_periodStart) && !d.isAfter(_periodEnd);
-  }
-
-  List<MyData> get _rangeTransactions =>
-      widget.transactions.where(_inRange).toList();
-
-  double _sumByType(List<MyData> txs, String type, [DateTime? day]) {
-    var sum = 0.0;
-    for (final t in txs) {
-      if (t.moneyType != type) continue;
-      if (day != null) {
-        final d = _parseDate(t);
-        if (d == null ||
-            d.year != day.year ||
-            d.month != day.month ||
-            d.day != day.day) {
-          continue;
-        }
-      }
-      sum += t.amount.toDouble();
-    }
-    return sum;
-  }
-
-  double _sumByTypeInMonth(List<MyData> txs, String type, int year, int month) {
-    var sum = 0.0;
-    for (final t in txs) {
-      if (t.moneyType != type) continue;
-      final d = _parseDate(t);
-      if (d == null || d.year != year || d.month != month) continue;
-      sum += t.amount.toDouble();
-    }
-    return sum;
-  }
-
-  List<DateTime> get _daysInRange {
-    final days = <DateTime>[];
-    var d = _periodStart;
-    while (!d.isAfter(_periodEnd)) {
-      days.add(d);
-      d = d.add(const Duration(days: 1));
-    }
-    return days;
-  }
 
   // ────────── Chart builders ──────────
 
   Widget _buildChart(List<MyData> txs) {
-    return switch (_mode) {
+    return switch (mode) {
       DashboardPickMode.day => _buildDayBarChart(txs),
       DashboardPickMode.month => _buildMonthLineChart(txs),
       DashboardPickMode.year => _buildYearBarChart(txs),
@@ -424,7 +257,7 @@ class _DashboardChartState extends State<DashboardChart> {
   // ────────── Day mode: bar chart per day ──────────
 
   Widget _buildDayBarChart(List<MyData> txs) {
-    final days = _daysInRange;
+    final days = daysInRange;
     if (days.isEmpty) return _emptyChart();
 
     final incomeValues = <double>[];
@@ -432,8 +265,8 @@ class _DashboardChartState extends State<DashboardChart> {
     var maxY = 0.0;
 
     for (final day in days) {
-      final income = _sumByType(txs, 'income', day);
-      final expense = _sumByType(txs, 'expense', day);
+      final income = sumByType(txs, 'income', day);
+      final expense = sumByType(txs, 'expense', day);
       incomeValues.add(income);
       expenseValues.add(expense);
       if (income > maxY) maxY = income;
@@ -515,7 +348,7 @@ class _DashboardChartState extends State<DashboardChart> {
   // ────────── Month mode: line chart per day ──────────
 
   Widget _buildMonthLineChart(List<MyData> txs) {
-    final days = _daysInRange;
+    final days = daysInRange;
     if (days.isEmpty) return _emptyChart();
 
     final incomeSpots = <FlSpot>[];
@@ -523,8 +356,8 @@ class _DashboardChartState extends State<DashboardChart> {
     var hasData = false;
 
     for (var i = 0; i < days.length; i++) {
-      final income = _sumByType(txs, 'income', days[i]);
-      final expense = _sumByType(txs, 'expense', days[i]);
+      final income = sumByType(txs, 'income', days[i]);
+      final expense = sumByType(txs, 'expense', days[i]);
       if (income > 0 || expense > 0) hasData = true;
       incomeSpots.add(FlSpot(i.toDouble(), income));
       expenseSpots.add(FlSpot(i.toDouble(), expense));
@@ -601,7 +434,7 @@ class _DashboardChartState extends State<DashboardChart> {
   // ────────── Year mode: bar chart per month ──────────
 
   Widget _buildYearBarChart(List<MyData> txs) {
-    final year = _periodStart.year;
+    final year = periodStart.year;
     final loc = context.read<LocalizationProvider>().loc;
     final monthNames = [
       loc.monthJan,
@@ -624,8 +457,8 @@ class _DashboardChartState extends State<DashboardChart> {
     var hasData = false;
 
     for (var m = 1; m <= 12; m++) {
-      final income = _sumByTypeInMonth(txs, 'income', year, m);
-      final expense = _sumByTypeInMonth(txs, 'expense', year, m);
+      final income = sumByTypeInMonth(txs, 'income', year, m);
+      final expense = sumByTypeInMonth(txs, 'expense', year, m);
       incomeValues.add(income);
       expenseValues.add(expense);
       if (income > maxY) maxY = income;
@@ -698,58 +531,6 @@ class _DashboardChartState extends State<DashboardChart> {
     );
   }
 
-  // ────────── Date range label ──────────
-
-  String _monthAbbr(int month) {
-    final loc = context.read<LocalizationProvider>().loc;
-    return [
-      loc.monthJan,
-      loc.monthFeb,
-      loc.monthMar,
-      loc.monthApr,
-      loc.monthMay,
-      loc.monthJun,
-      loc.monthJul,
-      loc.monthAug,
-      loc.monthSep,
-      loc.monthOct,
-      loc.monthNov,
-      loc.monthDec,
-    ][month - 1];
-  }
-
-  int _displayYear(int year) {
-    final isThai = context.read<LocalizationProvider>().language.code == 'th';
-    return isThai ? year + 543 : year;
-  }
-
-  String get _rangeLabel {
-    final s = _periodStart;
-    final e = _periodEnd;
-
-    switch (_mode) {
-      case DashboardPickMode.year:
-        return '${_displayYear(s.year)}';
-      case DashboardPickMode.month:
-        if (s.year == e.year && s.month == e.month) {
-          return '${_monthAbbr(s.month)} ${_displayYear(s.year)}';
-        }
-        if (s.year == e.year) {
-          return '${_monthAbbr(s.month)} - ${_monthAbbr(e.month)} ${_displayYear(s.year)}';
-        }
-        return '${_monthAbbr(s.month)} ${_displayYear(s.year)} - ${_monthAbbr(e.month)} ${_displayYear(e.year)}';
-      case DashboardPickMode.day:
-        if (s == e ||
-            (s.year == e.year && s.month == e.month && s.day == e.day)) {
-          return '${s.day} ${_monthAbbr(s.month)} ${_displayYear(s.year)}';
-        }
-        if (s.year == e.year && s.month == e.month) {
-          return '${s.day} - ${e.day} ${_monthAbbr(s.month)} ${_displayYear(s.year)}';
-        }
-        return '${s.day} ${_monthAbbr(s.month)} - ${e.day} ${_monthAbbr(e.month)} ${_displayYear(e.year)}';
-    }
-  }
-
   // ────────── Build ──────────
 
   @override
@@ -758,9 +539,9 @@ class _DashboardChartState extends State<DashboardChart> {
     final locProvider = context.watch<LocalizationProvider>();
     final loc = locProvider.loc;
 
-    final rangeTx = _rangeTransactions;
-    final income = _sumByType(rangeTx, 'income');
-    final expense = _sumByType(rangeTx, 'expense');
+    final rangeTx = widget.transactions.where(inRange).toList();
+    final income = sumByType(rangeTx, 'income');
+    final expense = sumByType(rangeTx, 'expense');
     final net = income - expense;
 
     // ────────── Expense by category ──────────
@@ -816,9 +597,9 @@ class _DashboardChartState extends State<DashboardChart> {
                     ),
                   ),
                   Text(
-                    _mode == DashboardPickMode.day
+                    mode == DashboardPickMode.day
                         ? loc.chartDay
-                        : _mode == DashboardPickMode.month
+                        : mode == DashboardPickMode.month
                         ? loc.chartMonth
                         : loc.chartYear,
                     style: TextStyle(
@@ -831,27 +612,7 @@ class _DashboardChartState extends State<DashboardChart> {
               const Spacer(),
 
               // ────────── Date range buttons ──────────
-              Row(
-                children: [
-                  _DateRangeButton(
-                    label: 'D',
-                    isSelected: _mode == DashboardPickMode.day,
-                    onPressed: () => _onModeChanged(DashboardPickMode.day),
-                  ),
-
-                  _DateRangeButton(
-                    label: 'M',
-                    isSelected: _mode == DashboardPickMode.month,
-                    onPressed: () => _onModeChanged(DashboardPickMode.month),
-                  ),
-
-                  _DateRangeButton(
-                    label: 'Y',
-                    isSelected: _mode == DashboardPickMode.year,
-                    onPressed: () => _onModeChanged(DashboardPickMode.year),
-                  ),
-                ],
-              ),
+              DashboardModeButtons(mode: mode, onModeChanged: onModeChanged),
             ],
           ),
           SizedBox(height: 12.h),
@@ -906,21 +667,9 @@ class _DashboardChartState extends State<DashboardChart> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    FilledButton.icon(
-                      onPressed: () {
-                        _openPicker();
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.surface,
-                        foregroundColor: theme.colorScheme.onSurface,
-                      ),
-                      icon: Icon(LucideIcons.calendarDays, size: 18.sp),
-                      label: Text(
-                        _rangeLabel,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12.sp,
-                        ),
-                      ),
+                    DashboardRangeButton(
+                      label: rangeLabel,
+                      onPressed: openPicker,
                     ),
                   ],
                 ),

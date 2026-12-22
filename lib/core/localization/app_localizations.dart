@@ -41,6 +41,8 @@ class AppLocalizations {
       'chart_month': 'Monthly chart',
       'chart_year': 'Yearly chart',
       'monthly_data': 'Monthly data',
+      'period_monthly': 'Monthly',
+      'period_yearly': 'Yearly',
       'net': 'Net',
       'not_enough_data': 'Not enough data',
       'expense_categories': 'Expense categories',
@@ -309,6 +311,8 @@ If you have any questions about this privacy policy, please contact the develope
       'chart_month': 'กราฟรายเดือน',
       'chart_year': 'กราฟรายปี',
       'monthly_data': 'ข้อมูลรายเดือน',
+      'period_monthly': 'รายเดือน',
+      'period_yearly': 'รายปี',
       'net': 'สุทธิ',
       'not_enough_data': 'ไม่มีข้อมูล',
       'expense_categories': 'หมวดหมู่รายจ่าย',
@@ -419,8 +423,7 @@ If you have any questions about this privacy policy, please contact the develope
       'bookmark_saved': 'บุ๊กมาร์กสำเร็จ',
       'no_urgent_items': 'ยังไม่มีรายการด่วน',
       'edit_urgent_item': 'แก้ไขรายการด่วน',
-      'confirm_delete_urgent':
-          'คุณแน่ใจหรือไม่ว่าต้องการลบรายการด่วนนี้?',
+      'confirm_delete_urgent': 'คุณแน่ใจหรือไม่ว่าต้องการลบรายการด่วนนี้?',
       'urgent_item_deleted': 'ลบรายการด่วนแล้ว',
       'confirm_transaction': 'ยืนยันรายการ',
       'type': 'ประเภท',
@@ -577,6 +580,8 @@ If you have any questions about this privacy policy, please contact the develope
       'chart_month': '月图表',
       'chart_year': '年图表',
       'monthly_data': '月度数据',
+      'period_monthly': '每月',
+      'period_yearly': '每年',
       'net': '净额',
       'not_enough_data': '没有足够数据',
       'expense_categories': '支出类别',
@@ -844,6 +849,8 @@ If you have any questions about this privacy policy, please contact the develope
   String get chartMonth => translate('chart_month');
   String get chartYear => translate('chart_year');
   String get monthlyData => translate('monthly_data');
+  String get periodMonthly => translate('period_monthly');
+  String get periodYearly => translate('period_yearly');
   String get net => translate('net');
   String get notEnoughData => translate('not_enough_data');
   String get expenseCategories => translate('expense_categories');
