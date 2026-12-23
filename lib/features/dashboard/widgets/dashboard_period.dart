@@ -237,6 +237,7 @@ class DashboardModeButton extends StatelessWidget {
   }
 }
 
+// ────────── Day/month/year mode buttons ──────────
 class DashboardModeButtons extends StatelessWidget {
   final DashboardPickMode mode;
   final ValueChanged<DashboardPickMode> onModeChanged;

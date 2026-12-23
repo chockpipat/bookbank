@@ -100,7 +100,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                     ),
                     SizedBox(height: 8.h),
 
-                    // ────────── Balance Display Container ──────────
+                    // ────────── Valid Today Display ──────────
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 16.w,

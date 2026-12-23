@@ -12,8 +12,7 @@ import 'package:tangrao/features/dashboard/widgets/dashboard_period.dart';
 // ────────── Data ──────────
 import 'package:tangrao/data/database.dart';
 
-// ────────── Theme & Localization ──────────
-import 'package:tangrao/core/theme/app_theme.dart';
+// ────────── Localization ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Pie slice data ──────────
@@ -61,22 +60,21 @@ class _ExpensePieChartState extends State<ExpensePieChart>
   }
 
   static const _palette = [
-    Color(0xFF4285F4),
-    Color(0xFFEA4335),
-    Color(0xFFFBBC04),
-    Color(0xFF34A853),
-    Color(0xFFFF6D00),
-    Color(0xFF9C27B0),
-    Color(0xFF00BCD4),
-    Color(0xFFE91E63),
-    Color(0xFF795548),
-    Color(0xFF607D8B),
-    Color(0xFF8BC34A),
-    Color(0xFF3F51B5),
+    Color.fromARGB(255, 0, 48, 124),
+    Color.fromARGB(255, 110, 9, 0),
+    Color.fromARGB(255, 114, 85, 0),
+    Color.fromARGB(255, 0, 97, 26),
+    Color.fromARGB(255, 170, 72, 0),
+    Color.fromARGB(255, 100, 0, 110),
+    Color.fromARGB(255, 0, 120, 130),
+    Color.fromARGB(255, 170, 15, 70),
+    Color.fromARGB(255, 80, 50, 30),
+    Color.fromARGB(255, 70, 90, 100),
+    Color.fromARGB(255, 120, 150, 50),
   ];
 
   static const _cashBoxId = 'CashBox';
-  static const _cashBoxColor = Color(0xFFF9A825);
+  static const _cashBoxColor = Color.fromARGB(255, 206, 206, 206);
 
   // ────────── Build ──────────
 
@@ -126,7 +124,8 @@ class _ExpensePieChartState extends State<ExpensePieChart>
         ? 180.0
         : (slices.length * 40).clamp(200.0, 460.0);
 
-    final chart = SizedBox(
+    final chart = Container(
+      margin: EdgeInsets.only(top: 18.h),
       height: chartHeight.h,
       width: double.infinity,
       child: slices.isEmpty
@@ -134,8 +133,8 @@ class _ExpensePieChartState extends State<ExpensePieChart>
               child: Text(
                 loc.notEnoughData,
                 style: TextStyle(
-                  color: AppColors.grey,
-                  fontSize: AppSize.xs.sp,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  fontSize: 12.sp,
                 ),
               ),
             )
@@ -144,7 +143,7 @@ class _ExpensePieChartState extends State<ExpensePieChart>
                 slices: slices,
                 nameStyle: TextStyle(
                   fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
                 ),
                 subStyle: TextStyle(
@@ -167,15 +166,18 @@ class _ExpensePieChartState extends State<ExpensePieChart>
               onPressed: () => onModeChanged(DashboardPickMode.month),
             ),
             SizedBox(width: 6.w),
+
             DashboardModeButton(
               label: loc.periodYearly,
               isSelected: mode == DashboardPickMode.year,
               onPressed: () => onModeChanged(DashboardPickMode.year),
             ),
+
             const Spacer(),
             DashboardRangeButton(label: rangeLabel, onPressed: openPicker),
           ],
         ),
+
         SizedBox(height: 8.h),
         chart,
       ],
@@ -242,7 +244,7 @@ class _ExpensePiePainter extends CustomPainter {
     final availW = size.width - sidePad * 2;
     final availH = size.height - verticalPad * 2;
     final outerRadius = math.min(availW, availH) / 2;
-    final innerRadius = outerRadius * 0.55; // donut hole
+    final innerRadius = outerRadius * 0.70; // donut hole
     final ringWidth = outerRadius - innerRadius;
     final midRadius = (outerRadius + innerRadius) / 2;
     final center = Offset(size.width / 2, size.height / 2);
@@ -252,7 +254,7 @@ class _ExpensePiePainter extends CustomPainter {
     final slicePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = ringWidth
-      ..strokeCap = StrokeCap.butt;
+      ..strokeCap = StrokeCap.round;
     final leaderPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
@@ -261,13 +263,21 @@ class _ExpensePiePainter extends CustomPainter {
     final labelGap = 6.0;
     final entries = <_LabelEntry>[];
 
+    // Round caps extend ringWidth/2 along the tangent at each end,
+    // so shrink each sweep by the angular length both caps occupy
+    // (ringWidth / midRadius) plus extra visual gap for cleaner separation.
+    final capGap = ringWidth / midRadius + 0.08;
+
     for (var i = 0; i < slices.length; i++) {
       final slice = slices[i];
       final sweep = slice.value / total * 2 * math.pi;
-      final drawSweep = sweep > 0.04 ? sweep - 0.03 : sweep;
+      final drawSweep = sweep > capGap ? sweep - capGap : sweep * 0.5;
 
       slicePaint.color = slice.color;
-      canvas.drawArc(rect, startAngle, drawSweep, false, slicePaint);
+      final drawStart = sweep > capGap
+          ? startAngle + capGap / 2
+          : startAngle + (sweep - drawSweep) / 2;
+      canvas.drawArc(rect, drawStart, drawSweep, false, slicePaint);
 
       final midAngle = startAngle + sweep / 2;
       final dir = Offset(math.cos(midAngle), math.sin(midAngle));
