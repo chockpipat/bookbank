@@ -29,7 +29,16 @@ class UrgentItems extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          iconWidget ?? Icon(icon, color: Colors.white, size: 20.sp),
+          Container(
+            width: 40.w,
+            height: 40.h,
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(50.r),
+            ),
+            child: iconWidget ?? Icon(icon, color: Colors.black, size: 20.sp),
+          ),
           SizedBox(height: 8.h),
 
           Text(

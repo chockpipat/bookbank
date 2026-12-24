@@ -14,6 +14,7 @@ import 'package:tangrao/features/setting/widgets/urgentItems_manage_screen.dart'
 import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
 import 'package:tangrao/Widgets/header/header.dart';
 import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
+import 'package:tangrao/features/home/widgets/money_position.dart';
 import 'package:tangrao/features/home/widgets/cash_box.dart';
 import 'package:tangrao/features/home/widgets/group_card.dart';
 import 'package:tangrao/features/home/popup/transfer_popup.dart';
@@ -57,6 +58,7 @@ class GroupData {
   });
 }
 
+// ────────── Main HomeScreen Stateful Widget ──────────
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -64,9 +66,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+// ────────── Main HomeScreen State Class ──────────
 class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = true;
   bool _hasError = false;
+  bool showMoneyPosition = false;
 
   List<MyData> _transactions = [];
   List<UrgentItem> _urgentItems = [];
@@ -134,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
       iconKey: group.iconKey,
       imagePath: group.imagePath,
       size: 20.sp,
-      iconColor: Colors.white,
+      iconColor: Colors.black,
       borderRadius: 6,
     );
   }
@@ -508,6 +512,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// ────────── Toggle Money Position dropdown ──────────
+  void _toggleMoneyPosition() {
+    if (!mounted) return;
+    setState(() => showMoneyPosition = !showMoneyPosition);
+  }
+
+  // ────────── Build method ──────────
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -572,7 +583,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       offset: Offset(0, -10.h),
                       child: Container(
                         width: double.infinity,
-                        padding: EdgeInsets.fromLTRB(20.w, 75.h, 20.w, 90.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 45.h, 20.w, 90.h),
                         decoration: BoxDecoration(
                           color: theme.scaffoldBackgroundColor,
                           borderRadius: BorderRadius.only(
@@ -583,6 +594,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // ────────── Show Money Position Button ──────────
+                            if (showMoneyPosition)
+                              MoneyPosition(
+                                bankAmount: calc.sumBank(),
+                                cashAmount: calc.sumCash(),
+                              ),
+                            SizedBox(height: 30.h),
+
                             // ────────── Menu Items ──────────
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -739,7 +758,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     final noteIcon = buildQuickNoteIcon(
                                       item.icon,
                                       size: 20.sp,
-                                      color: Colors.white,
+                                      color: Colors.black,
                                     );
 
                                     return InkWell(
@@ -936,7 +955,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
 
-                // ────────── Dashboard Summary (top layer) ──────────
+                // ────────── Dashboard Summary + Money Position Dropdown ──────────
                 Positioned(
                   top: 126.h,
                   left: 20.w,
@@ -945,6 +964,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     totalBalance: _totalBalance,
                     validTodayAmount: validTodayAmount,
                     validTodayLimit: validTodayLimit,
+                    isExpanded: showMoneyPosition,
+                    onExpandTap: _toggleMoneyPosition,
                   ),
                 ),
               ],

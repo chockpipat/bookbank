@@ -250,7 +250,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
     return Scaffold(
       body: Padding(
-        padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 100.h),
+        padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 70.h),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,6 +495,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   ],
                 ),
               ),
+              SizedBox(height: 100.h),
             ],
           ),
         ),

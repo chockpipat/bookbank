@@ -10,12 +10,16 @@ class DashboardSummary extends StatefulWidget {
   final double totalBalance;
   final double? validTodayAmount;
   final double? validTodayLimit;
+  final bool isExpanded;
+  final VoidCallback? onExpandTap;
 
   const DashboardSummary({
     super.key,
     required this.totalBalance,
     this.validTodayAmount,
     this.validTodayLimit,
+    this.isExpanded = false,
+    this.onExpandTap,
   });
 
   @override
@@ -34,7 +38,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
     final validTodayText = isBalanceVisible
         ? validTodayLimit != null
               ? '${locProvider.formatAmount(validToday)} / ${locProvider.formatAmount(validTodayLimit)}'
-              : locProvider.formatAmount(validToday)
+              : 'No limit'
         : '******';
 
     return Container(
@@ -98,14 +102,16 @@ class _DashboardSummaryState extends State<DashboardSummary> {
 
                         // Expand Button
                         IconButton(
-                          onPressed: () {},
+                          onPressed: widget.onExpandTap,
                           style: IconButton.styleFrom(
                             padding: EdgeInsets.zero,
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           icon: Icon(
-                            LucideIcons.chevronDown,
+                            widget.isExpanded
+                                ? LucideIcons.chevronUp
+                                : LucideIcons.chevronDown,
                             color: ThemeColors.subtitle,
                             size: 18.sp,
                           ),
