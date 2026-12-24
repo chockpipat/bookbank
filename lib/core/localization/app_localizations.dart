@@ -147,6 +147,11 @@ class AppLocalizations {
       'notifications_from_logs': 'Record notification',
       'off': 'Off',
       'manage': 'Manage',
+      'set_spending_limits': 'Set spending limits',
+      'enable_spending_limit': 'Enable spending limit',
+      'spending_limit_subtitle':
+          'Show a daily spending limit on the home screen.',
+      'select_spending_category': 'Select category',
 
       // Urgent items
       'urgent_items': 'Urgent Items',
@@ -417,6 +422,10 @@ If you have any questions about this privacy policy, please contact the develope
       'notifications_from_logs': 'แจ้งเตือนจากบันทึก',
       'off': 'ปิด',
       'manage': 'จัดการ',
+      'set_spending_limits': 'ตั้งขีดจำกัดการใช้จ่าย',
+      'enable_spending_limit': 'เปิดใช้ขีดจำกัดการใช้จ่าย',
+      'spending_limit_subtitle': 'แสดงวงเงินใช้จ่ายรายวันบนหน้าแรก',
+      'select_spending_category': 'เลือกหมวดหมู่',
 
       // Urgent items
       'urgent_items': 'รายการด่วน',
@@ -685,6 +694,10 @@ If you have any questions about this privacy policy, please contact the develope
       'notifications_from_logs': '记录通知',
       'off': '关闭',
       'manage': '管理',
+      'set_spending_limits': '设置支出限额',
+      'enable_spending_limit': '启用支出限额',
+      'spending_limit_subtitle': '在主页显示每日支出限额',
+      'select_spending_category': '选择分类',
 
       // Urgent items
       'urgent_items': '紧急事项',
@@ -957,6 +970,10 @@ If you have any questions about this privacy policy, please contact the develope
   String get notificationsFromLogs => translate('notifications_from_logs');
   String get off => translate('off');
   String get manage => translate('manage');
+  String get setSpendingLimits => translate('set_spending_limits');
+  String get enableSpendingLimit => translate('enable_spending_limit');
+  String get spendingLimitSubtitle => translate('spending_limit_subtitle');
+  String get selectSpendingCategory => translate('select_spending_category');
 
   // Urgent items
   String get urgentItems => translate('urgent_items');

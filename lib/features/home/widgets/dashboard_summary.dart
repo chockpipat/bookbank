@@ -8,8 +8,15 @@ import 'package:tangrao/core/theme/app_theme.dart';
 
 class DashboardSummary extends StatefulWidget {
   final double totalBalance;
+  final double? validTodayAmount;
+  final double? validTodayLimit;
 
-  const DashboardSummary({super.key, required this.totalBalance});
+  const DashboardSummary({
+    super.key,
+    required this.totalBalance,
+    this.validTodayAmount,
+    this.validTodayLimit,
+  });
 
   @override
   State<DashboardSummary> createState() => _DashboardSummaryState();
@@ -22,6 +29,13 @@ class _DashboardSummaryState extends State<DashboardSummary> {
   Widget build(BuildContext context) {
     final locProvider = Provider.of<LocalizationProvider>(context);
     final loc = locProvider.loc;
+    final validToday = widget.validTodayAmount ?? widget.totalBalance;
+    final validTodayLimit = widget.validTodayLimit;
+    final validTodayText = isBalanceVisible
+        ? validTodayLimit != null
+              ? '${locProvider.formatAmount(validToday)} / ${locProvider.formatAmount(validTodayLimit)}'
+              : locProvider.formatAmount(validToday)
+        : '******';
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.r, vertical: 12.h),
@@ -114,9 +128,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            isBalanceVisible
-                                ? 'Valid today : ${locProvider.formatAmount(widget.totalBalance)}'
-                                : 'Valid today : ******',
+                            '${loc.validToday} : $validTodayText',
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: Colors.white,

@@ -30,6 +30,7 @@ import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/data/db_helper.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/setting/widgets/spending_limit/providers/spending_limit_provider.dart';
 
 // ────────── Group Data Model ──────────
 class GroupData {
@@ -384,6 +385,43 @@ class _HomeScreenState extends State<HomeScreen> {
     _unallocatedPercentage = calc.calculateUnallocatedPercentage();
   }
 
+  /// ────────── Compute daily spending limit and today's remaining amount ──────────
+  ({double remaining, double limit}) _computeDailySpendingLimit(
+    FinancialCalculations calc,
+    List<GroupSettings> groupSettings,
+    SpendingLimitProvider spendingLimit,
+  ) {
+    final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+
+    final categoryId = spendingLimit.categoryId;
+    final isCashBox =
+        categoryId == SpendingLimitProvider.cashBoxCategoryId ||
+        !groupSettings.any((group) => group.groupId == categoryId);
+    final balance = isCashBox
+        ? calc.unallocatedAmount()
+        : calc.sumGroup(categoryId);
+    final limit = dailySpendingLimit(balance);
+    final spentToday = _spentTodayForCategory(categoryId, isCashBox, todayStr);
+
+    return (remaining: limit - spentToday, limit: limit);
+  }
+
+  /// ────────── Expense already recorded today for the selected category ──────────
+  double _spentTodayForCategory(
+    String categoryId,
+    bool isCashBox,
+    String todayStr,
+  ) {
+    return _transactions
+        .where(
+          (e) =>
+              e.moneyType == 'expense' &&
+              e.date == todayStr &&
+              (isCashBox ? e.moneyGroup.isEmpty : e.moneyGroup == categoryId),
+        )
+        .fold(0.0, (sum, e) => sum + e.amount.toDouble());
+  }
+
   /// ────────── Handle transfer drop ──────────
   Future<void> _onTransferDrop(GroupDragData source, GroupData target) async {
     if (!mounted) return;
@@ -475,6 +513,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final locProvider = context.read<LocalizationProvider>();
     final loc = locProvider.loc;
+    final spendingLimitProvider = context.watch<SpendingLimitProvider>();
 
     return Consumer<GroupSettingsProvider>(
       builder: (context, groupProvider, child) {
@@ -483,6 +522,17 @@ class _HomeScreenState extends State<HomeScreen> {
         final groups = groupSettings
             .map((s) => _buildGroupData(s, calc))
             .toList();
+        double validTodayAmount = _totalBalance;
+        double? validTodayLimit;
+        if (spendingLimitProvider.enabled) {
+          final dailyLimit = _computeDailySpendingLimit(
+            calc,
+            groupSettings,
+            spendingLimitProvider,
+          );
+          validTodayAmount = dailyLimit.remaining;
+          validTodayLimit = dailyLimit.limit;
+        }
 
         return Scaffold(
           body: SingleChildScrollView(
@@ -510,7 +560,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // ────────── Dashboard Summary (layout spacer) ──────────
                     Offstage(
-                      child: DashboardSummary(totalBalance: _totalBalance),
+                      child: DashboardSummary(
+                        totalBalance: _totalBalance,
+                        validTodayAmount: validTodayAmount,
+                        validTodayLimit: validTodayLimit,
+                      ),
                     ),
 
                     // ────────── Content ──────────
@@ -887,7 +941,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   top: 126.h,
                   left: 20.w,
                   right: 20.w,
-                  child: DashboardSummary(totalBalance: _totalBalance),
+                  child: DashboardSummary(
+                    totalBalance: _totalBalance,
+                    validTodayAmount: validTodayAmount,
+                    validTodayLimit: validTodayLimit,
+                  ),
                 ),
               ],
             ),

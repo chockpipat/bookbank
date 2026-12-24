@@ -16,6 +16,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
+import 'package:tangrao/features/setting/widgets/spending_limit/providers/spending_limit_provider.dart';
 import 'package:tangrao/features/notebook/providers/note_provider.dart';
 import 'package:tangrao/features/onboarding/onboarding_page_1.dart';
 
@@ -51,6 +52,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => LocalizationProvider()),
             ChangeNotifierProvider(create: (_) => OnboardingProvider()),
             ChangeNotifierProvider(create: (_) => SlipScanProvider()),
+            ChangeNotifierProvider(create: (_) => SpendingLimitProvider()),
           ],
 
           // ────────── Theme Provider ──────────

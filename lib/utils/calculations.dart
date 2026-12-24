@@ -198,8 +198,7 @@ class FinancialCalculations {
         .fold(
           0.0,
           (sum, e) =>
-              sum +
-              (e.moneyType == 'income' ? e.amount : -e.amount).toDouble(),
+              sum + (e.moneyType == 'income' ? e.amount : -e.amount).toDouble(),
         );
 
     // transfer out CashBox → down
@@ -568,6 +567,19 @@ class FinancialCalculations {
       return false;
     }
   }
+}
+
+// ────────── Remaining Days in Month ──────────
+int remainingDaysInMonth([DateTime? date]) {
+  final now = date ?? DateTime.now();
+  final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+  return daysInMonth - now.day + 1;
+}
+
+// ────────── Daily Spending Limit ──────────
+double dailySpendingLimit(double amount, [DateTime? date]) {
+  if (amount <= 0) return 0;
+  return amount / remainingDaysInMonth(date);
 }
 
 // ────────── Calculate Percentage ──────────

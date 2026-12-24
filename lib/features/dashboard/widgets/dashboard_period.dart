@@ -228,7 +228,7 @@ class DashboardModeButton extends StatelessWidget {
                   fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
                   color: isSelected
-                      ? theme.colorScheme.surfaceContainer
+                      ? theme.colorScheme.onPrimary
                       : theme.colorScheme.onSurfaceVariant,
                 ),
               ),

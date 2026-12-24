@@ -13,7 +13,7 @@ import 'package:tangrao/features/setting/widgets/manage_notes_screen.dart';
 import 'package:tangrao/features/setting/widgets/currency_setting_screen.dart';
 import 'package:tangrao/features/setting/widgets/language_setting_screen.dart';
 import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
-import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
+import 'package:tangrao/features/setting/widgets/spending_limit/spending_limit_screen.dart';
 
 // ────────── Theme & Localization ──────────
 import 'package:tangrao/core/localization/localization_provider.dart';
@@ -385,9 +385,12 @@ class _SettingScreenState extends State<SettingScreen> {
                     SettingMenuItem(
                       title: loc.scanNotification,
                       icon: LucideIcons.bell,
-                      switchValue: context.watch<SlipScanProvider>().notifyOnScan,
-                      onSwitchChanged: (value) =>
-                          context.read<SlipScanProvider>().setNotifyOnScan(value),
+                      switchValue: context
+                          .watch<SlipScanProvider>()
+                          .notifyOnScan,
+                      onSwitchChanged: (value) => context
+                          .read<SlipScanProvider>()
+                          .setNotifyOnScan(value),
                     ).build(context),
                   ],
                 ),
@@ -417,13 +420,13 @@ class _SettingScreenState extends State<SettingScreen> {
                     ).build(context),
 
                     SettingMenuItem(
-                      title: 'Set spending limits',
+                      title: loc.setSpendingLimits,
                       icon: LucideIcons.currency,
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const TransactionScan(),
+                            builder: (context) => const SpendingLimitScreen(),
                           ),
                         );
                       },
