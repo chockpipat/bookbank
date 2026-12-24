@@ -122,7 +122,7 @@ class _DashboardRangePickerDialogState
 
   void _confirm() {
     var start = _from;
-    var end = _to;
+    var end = _isRange ? _to : _from;
 
     if (_mode == DashboardPickMode.year) {
       start = DateTime(start.year);

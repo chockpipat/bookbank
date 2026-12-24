@@ -120,9 +120,7 @@ class _ExpensePieChartState extends State<ExpensePieChart>
               ),
           ];
 
-    final chartHeight = slices.isEmpty
-        ? 180.0
-        : (slices.length * 40).clamp(200.0, 460.0);
+    const chartHeight = 140.0;
 
     final chart = Container(
       margin: EdgeInsets.only(top: 18.h),
@@ -138,21 +136,74 @@ class _ExpensePieChartState extends State<ExpensePieChart>
                 ),
               ),
             )
-          : CustomPaint(
-              painter: _ExpensePiePainter(
-                slices: slices,
-                nameStyle: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-                subStyle: TextStyle(
-                  fontSize: 10.sp,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                ),
-              ),
-            ),
+          : CustomPaint(painter: _ExpensePiePainter(slices: slices)),
     );
+
+    // ────────── Legend list ──────────
+    final legend = slices.isEmpty
+        ? const SizedBox.shrink()
+        : Column(
+            children: [
+              SizedBox(height: 12.h),
+              for (final s in slices)
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 4.h,
+                    horizontal: 55.w,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10.w,
+                        height: 10.w,
+                        decoration: BoxDecoration(
+                          color: s.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+
+                      Expanded(
+                        child: Text(
+                          s.name,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+
+                      Text(
+                        s.amountText,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+
+                      SizedBox(
+                        width: 44.w,
+                        child: Text(
+                          s.percentText,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.55,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
 
     // ────────── Period buttons (monthly / yearly) ──────────
     return Column(
@@ -180,22 +231,17 @@ class _ExpensePieChartState extends State<ExpensePieChart>
 
         SizedBox(height: 8.h),
         chart,
+        legend,
       ],
     );
   }
 }
 
-// ────────── Donut chart painter with leader lines ──────────
+// ────────── Donut chart painter ──────────
 class _ExpensePiePainter extends CustomPainter {
-  _ExpensePiePainter({
-    required this.slices,
-    required this.nameStyle,
-    required this.subStyle,
-  });
+  _ExpensePiePainter({required this.slices});
 
   final List<_PieSlice> slices;
-  final TextStyle nameStyle;
-  final TextStyle subStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -204,72 +250,27 @@ class _ExpensePiePainter extends CustomPainter {
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
     if (total <= 0) return;
 
-    const textDirection = TextDirection.ltr;
-
-    // ────────── Measure labels ──────────
-    final namePainters = <TextPainter>[];
-    final subPainters = <TextPainter>[];
-    var maxTextWidth = 0.0;
-    var maxBlockHeight = 0.0;
-
-    for (final s in slices) {
-      final nameTp = TextPainter(
-        text: TextSpan(text: s.name, style: nameStyle),
-        textDirection: textDirection,
-        maxLines: 1,
-        ellipsis: '…',
-      )..layout(maxWidth: size.width * 0.4);
-
-      final subTp = TextPainter(
-        text: TextSpan(
-          text: '${s.amountText}  •  ${s.percentText}',
-          style: subStyle,
-        ),
-        textDirection: textDirection,
-        maxLines: 1,
-      )..layout();
-
-      namePainters.add(nameTp);
-      subPainters.add(subTp);
-
-      final blockH = nameTp.height + subTp.height + 2;
-      if (blockH > maxBlockHeight) maxBlockHeight = blockH;
-      final w = math.max(nameTp.width, subTp.width);
-      if (w > maxTextWidth) maxTextWidth = w;
-    }
-
-    // ────────── Layout ──────────
-    final sidePad = maxTextWidth + 44; // room for leader line + gap
-    final verticalPad = 10.0;
-    final availW = size.width - sidePad * 2;
-    final availH = size.height - verticalPad * 2;
-    final outerRadius = math.min(availW, availH) / 2;
-    final innerRadius = outerRadius * 0.70; // donut hole
+    const pad = 12.0;
+    final outerRadius = math.min(size.width, size.height) / 2 - pad;
+    final innerRadius = outerRadius * 0.80; // donut hole
     final ringWidth = outerRadius - innerRadius;
     final midRadius = (outerRadius + innerRadius) / 2;
     final center = Offset(size.width / 2, size.height / 2);
     final rect = Rect.fromCircle(center: center, radius: midRadius);
 
-    // ────────── Draw donut slices ──────────
     final slicePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = ringWidth
       ..strokeCap = StrokeCap.round;
-    final leaderPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
 
     var startAngle = -math.pi / 2;
-    final labelGap = 6.0;
-    final entries = <_LabelEntry>[];
 
     // Round caps extend ringWidth/2 along the tangent at each end,
     // so shrink each sweep by the angular length both caps occupy
     // (ringWidth / midRadius) plus extra visual gap for cleaner separation.
     final capGap = ringWidth / midRadius + 0.08;
 
-    for (var i = 0; i < slices.length; i++) {
-      final slice = slices[i];
+    for (final slice in slices) {
       final sweep = slice.value / total * 2 * math.pi;
       final drawSweep = sweep > capGap ? sweep - capGap : sweep * 0.5;
 
@@ -279,108 +280,10 @@ class _ExpensePiePainter extends CustomPainter {
           : startAngle + (sweep - drawSweep) / 2;
       canvas.drawArc(rect, drawStart, drawSweep, false, slicePaint);
 
-      final midAngle = startAngle + sweep / 2;
-      final dir = Offset(math.cos(midAngle), math.sin(midAngle));
-      final edge = center + dir * (outerRadius + 1);
-      final stub = center + dir * (outerRadius + 12);
-
-      // Natural label position along the slice direction
-      final labelDist = outerRadius + 30;
-      final naturalX = center.dx + dir.dx * labelDist;
-      final naturalY = center.dy + dir.dy * labelDist;
-
-      final isRight = dir.dx >= 0;
-      final textWidth = math.max(namePainters[i].width, subPainters[i].width);
-      final blockH = namePainters[i].height + subPainters[i].height + 2;
-
-      entries.add(
-        _LabelEntry(
-          index: i,
-          edge: edge,
-          stub: stub,
-          naturalX: naturalX,
-          naturalY: naturalY,
-          isRight: isRight,
-          textWidth: textWidth,
-          blockH: blockH,
-        ),
-      );
-
       startAngle += sweep;
-    }
-
-    // ────────── Resolve label collisions ──────────
-    for (final e in entries) {
-      final minTop = verticalPad;
-      final maxTop = size.height - verticalPad - e.blockH;
-      e.top = (e.naturalY - e.blockH / 2).clamp(minTop, maxTop).toDouble();
-    }
-    entries.sort((a, b) => a.top.compareTo(b.top));
-
-    var prevBottom = verticalPad;
-    for (final e in entries) {
-      if (e.top < prevBottom) e.top = prevBottom;
-      prevBottom = e.top + e.blockH + labelGap;
-    }
-    final overflow = prevBottom - (size.height - verticalPad);
-    if (overflow > 0) {
-      for (final e in entries) {
-        e.top = (e.top - overflow)
-            .clamp(verticalPad, double.infinity)
-            .toDouble();
-      }
-    }
-
-    // ────────── Draw leader lines and labels ──────────
-    for (final e in entries) {
-      final i = e.index;
-      final slice = slices[i];
-      final centerY = e.top + e.blockH / 2;
-
-      final textLeft = e.isRight
-          ? e.naturalX + 8
-          : e.naturalX - 8 - e.textWidth;
-      final leaderEndX = e.isRight ? textLeft - 4 : textLeft + e.textWidth + 4;
-
-      leaderPaint.color = slice.color;
-      final path = Path()
-        ..moveTo(e.edge.dx, e.edge.dy)
-        ..lineTo(e.stub.dx, e.stub.dy)
-        ..lineTo(leaderEndX, centerY);
-      canvas.drawPath(path, leaderPaint);
-
-      // ────────── Label text ──────────
-      final nameTp = namePainters[i];
-      final subTp = subPainters[i];
-      nameTp.paint(canvas, Offset(textLeft, e.top));
-      subTp.paint(canvas, Offset(textLeft, e.top + nameTp.height + 2));
     }
   }
 
   @override
   bool shouldRepaint(covariant _ExpensePiePainter oldDelegate) => true;
-}
-
-// ────────── Label entry for collision resolution ──────────
-class _LabelEntry {
-  _LabelEntry({
-    required this.index,
-    required this.edge,
-    required this.stub,
-    required this.naturalX,
-    required this.naturalY,
-    required this.isRight,
-    required this.textWidth,
-    required this.blockH,
-  });
-
-  final int index;
-  final Offset edge;
-  final Offset stub;
-  final double naturalX;
-  final double naturalY;
-  final bool isRight;
-  final double textWidth;
-  final double blockH;
-  late double top;
 }

@@ -544,6 +544,7 @@ class _HomeScreenState extends State<HomeScreen> {
           validTodayAmount = dailyLimit.remaining;
           validTodayLimit = dailyLimit.limit;
         }
+        final monthlyChangePercent = calc.monthlyNetChangePercentage();
 
         return Scaffold(
           body: SingleChildScrollView(
@@ -575,6 +576,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         totalBalance: _totalBalance,
                         validTodayAmount: validTodayAmount,
                         validTodayLimit: validTodayLimit,
+                        monthlyChangePercent: monthlyChangePercent,
                       ),
                     ),
 
@@ -964,6 +966,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     totalBalance: _totalBalance,
                     validTodayAmount: validTodayAmount,
                     validTodayLimit: validTodayLimit,
+                    monthlyChangePercent: monthlyChangePercent,
                     isExpanded: showMoneyPosition,
                     onExpandTap: _toggleMoneyPosition,
                   ),

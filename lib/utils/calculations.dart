@@ -438,6 +438,19 @@ class FinancialCalculations {
         monthlyExpenseForDate(year, month);
   }
 
+  // ────────── Monthly Net Change Percentage ──────────
+  /// Net (income - expense) of the current month compared to the previous
+  /// month, in percent. Returns null when there is no previous-month net to
+  /// compare against.
+  double? monthlyNetChangePercentage() {
+    final now = DateTime.now();
+    final currentNet = monthlyNetForDate(now.year, now.month);
+    final previousMonth = DateTime(now.year, now.month - 1, 1);
+    final previousNet = monthlyNetForDate(previousMonth.year, previousMonth.month);
+    if (previousNet == 0) return null;
+    return ((currentNet - previousNet) / previousNet.abs()) * 100.0;
+  }
+
   // ────────── Monthly Expense by Category ──────────
   double monthlyExpenseByCategory(int year, int month, String group) {
     return transactions

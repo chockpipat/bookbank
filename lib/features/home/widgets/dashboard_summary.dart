@@ -10,6 +10,7 @@ class DashboardSummary extends StatefulWidget {
   final double totalBalance;
   final double? validTodayAmount;
   final double? validTodayLimit;
+  final double? monthlyChangePercent;
   final bool isExpanded;
   final VoidCallback? onExpandTap;
 
@@ -18,6 +19,7 @@ class DashboardSummary extends StatefulWidget {
     required this.totalBalance,
     this.validTodayAmount,
     this.validTodayLimit,
+    this.monthlyChangePercent,
     this.isExpanded = false,
     this.onExpandTap,
   });
@@ -40,6 +42,12 @@ class _DashboardSummaryState extends State<DashboardSummary> {
               ? '${locProvider.formatAmount(validToday)} / ${locProvider.formatAmount(validTodayLimit)}'
               : 'No limit'
         : '******';
+    final change = widget.monthlyChangePercent;
+    final changeText = !isBalanceVisible
+        ? '***'
+        : change == null
+        ? '–'
+        : '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%';
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.r, vertical: 12.h),
@@ -174,7 +182,9 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                             children: [
                               Icon(
                                 isBalanceVisible
-                                    ? LucideIcons.trendingUp
+                                    ? (change != null && change < 0
+                                          ? LucideIcons.trendingDown
+                                          : LucideIcons.trendingUp)
                                     : null,
                                 color: Colors.white,
                                 size: 12.sp,
@@ -182,7 +192,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
                               SizedBox(width: 8.w),
 
                               Text(
-                                isBalanceVisible ? '12.1%' : '***',
+                                changeText,
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: Colors.white,
