@@ -70,6 +70,10 @@ class GroupSettingsProvider extends ChangeNotifier {
     double savingsGoalAmount = 0,
   }) async {
     try {
+      final maxOrder = _groupSettings.fold<int>(
+        0,
+        (max, s) => s.sortOrder > max ? s.sortOrder : max,
+      );
       final settings = GroupSettings(
         groupId: _nextGroupId(),
         groupName: groupName,
@@ -77,6 +81,7 @@ class GroupSettingsProvider extends ChangeNotifier {
         imagePath: imagePath,
         savingsGoalEnabled: savingsGoalEnabled,
         savingsGoalAmount: savingsGoalAmount,
+        sortOrder: maxOrder + 1,
       );
       await DatabaseHelper.instance.insertGroupSettings(settings);
       await loadGroupSettings();
@@ -93,6 +98,18 @@ class GroupSettingsProvider extends ChangeNotifier {
       await loadGroupSettings();
     } catch (e) {
       debugPrint('Error updating group settings: $e');
+    }
+  }
+
+  /// Persist a manually reordered group list
+  Future<void> reorderGroupSettings(List<GroupSettings> groups) async {
+    try {
+      _groupSettings = List.of(groups);
+      notifyListeners();
+      await DatabaseHelper.instance.updateGroupSettingsOrder(groups);
+    } catch (e) {
+      debugPrint('Error reordering group settings: $e');
+      await loadGroupSettings();
     }
   }
 

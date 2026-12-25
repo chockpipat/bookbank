@@ -30,7 +30,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 14,
+      version: 15,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -62,7 +62,8 @@ class DatabaseHelper {
         iconKey TEXT,
         imagePath TEXT,
         savingsGoalEnabled INTEGER NOT NULL DEFAULT 0,
-        savingsGoalAmount REAL NOT NULL DEFAULT 0
+        savingsGoalAmount REAL NOT NULL DEFAULT 0,
+        sortOrder INTEGER NOT NULL DEFAULT 0
       )
     ''');
     await db.execute('''
@@ -264,6 +265,13 @@ class DatabaseHelper {
         'ALTER TABLE group_settings_new RENAME TO group_settings',
       );
     }
+    if (oldVersion < 15) {
+      await db.execute(
+        'ALTER TABLE group_settings ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0',
+      );
+      // Keep current display order for existing rows.
+      await db.execute('UPDATE group_settings SET sortOrder = id');
+    }
   }
 
   // ────────── Group icon migration (v12 → v13) ──────────
@@ -342,7 +350,10 @@ class DatabaseHelper {
   /// Read all group settings
   Future<List<GroupSettings>> getAllGroupSettings() async {
     final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('group_settings');
+    final List<Map<String, dynamic>> maps = await db.query(
+      'group_settings',
+      orderBy: 'sortOrder ASC, id ASC',
+    );
     return maps.map((map) => GroupSettings.fromMap(map)).toList();
   }
 
@@ -394,6 +405,21 @@ class DatabaseHelper {
   Future<int> deleteGroupSettings(int id) async {
     final db = await database;
     return await db.delete('group_settings', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Persist a new ordering for all group settings
+  Future<void> updateGroupSettingsOrder(List<GroupSettings> groups) async {
+    final db = await database;
+    final batch = db.batch();
+    for (var i = 0; i < groups.length; i++) {
+      batch.update(
+        'group_settings',
+        {'sortOrder': i},
+        where: 'id = ?',
+        whereArgs: [groups[i].id],
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   // ────────── Note Operations ──────────

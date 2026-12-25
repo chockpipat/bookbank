@@ -65,6 +65,7 @@ class GroupSettings {
     this.imagePath,
     required this.savingsGoalEnabled,
     this.savingsGoalAmount = 0,
+    this.sortOrder = 0,
   });
 
   int? id;
@@ -81,6 +82,7 @@ class GroupSettings {
 
   bool savingsGoalEnabled;
   double savingsGoalAmount;
+  int sortOrder;
 
   Map<String, dynamic> toMap() {
     return {
@@ -91,6 +93,7 @@ class GroupSettings {
       'imagePath': imagePath,
       'savingsGoalEnabled': savingsGoalEnabled ? 1 : 0,
       'savingsGoalAmount': savingsGoalAmount,
+      'sortOrder': sortOrder,
     };
   }
 
@@ -103,6 +106,7 @@ class GroupSettings {
       imagePath: map['imagePath'] as String?,
       savingsGoalEnabled: (map['savingsGoalEnabled'] as int?) == 1,
       savingsGoalAmount: (map['savingsGoalAmount'] as num?)?.toDouble() ?? 0,
+      sortOrder: (map['sortOrder'] as int?) ?? 0,
     );
   }
 }

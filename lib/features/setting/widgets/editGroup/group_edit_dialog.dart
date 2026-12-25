@@ -162,6 +162,7 @@ class _GroupEditDialogState extends State<GroupEditDialog> {
       imagePath: imagePath,
       savingsGoalEnabled: _savingsGoalEnabled,
       savingsGoalAmount: savingsAmount,
+      sortOrder: widget.groupSettings.sortOrder,
     );
 
     if (!mounted) return;

@@ -16,6 +16,7 @@ import 'package:tangrao/features/setting/widgets/editGroup/group_edit_dialog.dar
 import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 import 'package:tangrao/Widgets/hasError.dart';
+
 class EditGroupSgreen extends StatefulWidget {
   const EditGroupSgreen({super.key});
 
@@ -107,6 +108,19 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
     }
   }
 
+  // ────────── Reorder Groups ──────────
+  Future<void> _onReorder(int oldIndex, int newIndex) async {
+    setState(() {
+      final item = _groupSettings.removeAt(oldIndex);
+      _groupSettings.insert(newIndex, item);
+    });
+
+    if (!mounted) return;
+    await context.read<GroupSettingsProvider>().reorderGroupSettings(
+      _groupSettings,
+    );
+  }
+
   // ────────── Add Group ──────────
   Future<void> _addGroup() async {
     final result = await showDialog<bool>(
@@ -144,18 +158,13 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
           icon: Icon(LucideIcons.chevronLeft, size: 28.sp),
         ),
 
-        title: Text(
-          loc.editGroup,
-          style: TextStyle(fontSize: 14.sp),
-        ),
+        title: Text(loc.editGroup, style: TextStyle(fontSize: 14.sp)),
       ),
 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _hasError
-          ? Center(
-              child: Haserror(loadData: _loadGroupSettings),
-            )
+          ? Center(child: Haserror(loadData: _loadGroupSettings))
           : _groupSettings.isEmpty
           ? Center(
               child: Text(
@@ -166,12 +175,16 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
                 ),
               ),
             )
-          : ListView.builder(
+          : ReorderableListView.builder(
               padding: EdgeInsets.fromLTRB(20.w, 15.h, 20.w, 100.h),
+              buildDefaultDragHandles: false,
               itemCount: _groupSettings.length,
+              onReorderItem: _onReorder,
               itemBuilder: (context, index) {
                 final group = _groupSettings[index];
-                return _SwipeableGroupTile(
+                return _GroupTile(
+                  key: ValueKey(group.id ?? group.groupId),
+                  index: index,
                   group: group,
                   onEdit: () => _editGroup(group),
                   onDelete: () => _deleteGroup(group),
@@ -189,164 +202,65 @@ class _EditGroupSgreenState extends State<EditGroupSgreen> {
   }
 }
 
-// ────────── Swipeable Group Tile ──────────
-class _SwipeableGroupTile extends StatefulWidget {
-  const _SwipeableGroupTile({
+// ────────── Group Tile ──────────
+class _GroupTile extends StatelessWidget {
+  const _GroupTile({
+    super.key,
+    required this.index,
     required this.group,
     this.onEdit,
     this.onDelete,
   });
 
+  final int index;
   final GroupSettings group;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
-  State<_SwipeableGroupTile> createState() => _SwipeableGroupTileState();
-}
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
-class _SwipeableGroupTileState extends State<_SwipeableGroupTile> {
-  // 0 = closed, 1 = fully open
-  double _dragExtent = 0;
-  static const double _actionsWidth = 168;
-
-  // ────────── Drag Handlers ──────────
-  void _onHorizontalDragUpdate(DragUpdateDetails details) {
-    setState(() {
-      _dragExtent = (_dragExtent - details.delta.dx / _actionsWidth.w).clamp(
-        0.0,
-        1.0,
-      );
-    });
-  }
-
-  void _onHorizontalDragEnd(DragEndDetails details) {
-    setState(() {
-      final velocity = details.velocity.pixelsPerSecond.dx;
-      _dragExtent = (_dragExtent > 0.5 || velocity < -300) ? 1.0 : 0.0;
-    });
-  }
-
-  void _close() {
-    if (_dragExtent != 0) {
-      setState(() => _dragExtent = 0);
-    }
-  }
-
-  // ────────── Action Button Builder ──────────
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback? onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          _close();
-          onTap?.call();
-        },
-        child: Container(
-          margin: EdgeInsets.only(bottom: 8.h),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: label == 'Delete'
-                ? BorderRadius.only(
-                    topRight: Radius.circular(14.r),
-                    bottomRight: Radius.circular(14.r),
-                  )
-                : null,
+    return ReorderableDragStartListener(
+      index: index,
+      child: Container(
+        width: double.infinity,
+        height: 60.h,
+        alignment: Alignment.centerLeft,
+        margin: EdgeInsets.only(bottom: 8.h),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: ListTile(
+          contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+          leading: GroupAvatar(
+            iconKey: group.iconKey,
+            imagePath: group.imagePath,
+            size: 40,
+            borderRadius: 10,
+            backgroundColor: theme.scaffoldBackgroundColor,
+            iconColor: theme.colorScheme.primary,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          title: Text(group.groupName, style: TextStyle(fontSize: 12.sp)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 16.sp),
-              SizedBox(height: 4.h),
-
-              Text(
-                label,
-                style: TextStyle(fontSize: 12.sp, color: color),
+              IconButton(
+                onPressed: onEdit,
+                icon: Icon(
+                  LucideIcons.pencil,
+                  size: 18.sp,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+              IconButton(
+                onPressed: onDelete,
+                icon: Icon(LucideIcons.trash2, size: 18.sp, color: Colors.red),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final loc = context.watch<LocalizationProvider>().loc;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8.r),
-      child: Stack(
-        children: [
-          // ────────── Background actions (revealed on swipe) ──────────
-          Positioned.fill(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: _actionsWidth.w,
-                height: double.infinity,
-                child: Row(
-                  children: [
-                    _buildActionButton(
-                      icon: LucideIcons.pencil,
-                      label: loc.edit,
-                      color: theme.colorScheme.primary,
-                      onTap: widget.onEdit,
-                    ),
-
-                    _buildActionButton(
-                      icon: LucideIcons.trash2,
-                      label: loc.delete,
-                      color: Colors.red,
-                      onTap: widget.onDelete,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // ────────── Main content (swipeable) ──────────
-          GestureDetector(
-            onHorizontalDragUpdate: _onHorizontalDragUpdate,
-            onHorizontalDragEnd: _onHorizontalDragEnd,
-            onTap: _close,
-            child: Transform.translate(
-              offset: Offset(-_dragExtent * _actionsWidth.w, 0),
-              child: Container(
-                width: double.infinity,
-                height: 60.h,
-                alignment: Alignment.centerLeft,
-                margin: EdgeInsets.only(bottom: 8.h),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: ListTile(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                  leading: GroupAvatar(
-                    iconKey: widget.group.iconKey,
-                    imagePath: widget.group.imagePath,
-                    size: 40,
-                    borderRadius: 10,
-                    backgroundColor: theme.scaffoldBackgroundColor,
-                    iconColor: theme.colorScheme.primary,
-                  ),
-                  title: Text(
-                    widget.group.groupName,
-                    style: TextStyle(fontSize: 12.sp),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
