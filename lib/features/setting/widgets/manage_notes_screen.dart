@@ -169,11 +169,19 @@ class _ManageNotesScreenState extends State<ManageNotesScreen> {
 
   // ────────── Reorder notes ──────────
   Future<void> _onReorder(int oldIndex, int newIndex) async {
+    final previous = List<QuickNote>.of(_notes);
     setState(() {
       final item = _notes.removeAt(oldIndex);
       _notes.insert(newIndex, item);
     });
-    await DatabaseHelper.instance.updateQuickNotesOrder(_notes);
+    try {
+      await DatabaseHelper.instance.updateQuickNotesOrder(_notes);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _notes
+        ..clear()
+        ..addAll(previous));
+    }
   }
 
   @override

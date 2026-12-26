@@ -259,9 +259,10 @@ class _OnboardingPage1State extends State<OnboardingPage1>
                       // Privacy Policy
                       GestureDetector(
                         onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) => PrivacyPolicyDialog(),
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const PrivacyPolicyDialog(),
+                            ),
                           );
                         },
                         child: Text(

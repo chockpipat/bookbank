@@ -46,6 +46,8 @@ class LocalizationProvider extends ChangeNotifier {
 
   AppLocalizations get loc => AppLocalizations(_language.code);
 
+  Locale get locale => Locale(_language.code);
+
   String get currencySymbol => _currency.symbol;
   String get currencyCode => _currency.code;
   double get exchangeRate => _currency.rateFromBaht;

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:tangrao/data/database.dart';
@@ -215,6 +217,9 @@ class SlipScanProvider extends ChangeNotifier {
     String? note,
   }) async {
     if (scan.id == null || amount <= 0) return null;
+    // Already confirmed or dismissed — never create a duplicate transaction.
+    if (scan.status == 'confirmed') return scan.transactionId;
+    if (scan.status == 'dismissed') return null;
     final occurredAt = dateTime.toIso8601String();
     final transaction = MyData(
       amount: amount,
@@ -230,9 +235,13 @@ class SlipScanProvider extends ChangeNotifier {
       slipScanId: scan.id,
     );
     final transactionId = await DatabaseHelper.instance.insertData(transaction);
+    // Staged images live in the cache dir and are purged after ~24h —
+    // copy the slip into app documents so the record keeps its image.
+    final persistedPath = await _persistScanImage(scan);
     final updated = scan.copyWith(
       status: 'confirmed',
       transactionId: transactionId,
+      imagePath: persistedPath ?? scan.imagePath,
       amount: amount,
       direction: direction,
       dateTime: occurredAt,
@@ -242,6 +251,29 @@ class SlipScanProvider extends ChangeNotifier {
     await DatabaseHelper.instance.updateSlipScan(updated);
     await loadScans();
     return transactionId;
+  }
+
+  /// Copy a staged cache image into the app documents directory.
+  /// Returns the new path, or null when there is nothing to persist.
+  Future<String?> _persistScanImage(SlipScan scan) async {
+    final source = scan.imagePath;
+    if (source == null || source.isEmpty) return null;
+    try {
+      final file = File(source);
+      if (!await file.exists()) return null;
+      final dir = Directory(
+        p.join((await getApplicationDocumentsDirectory()).path, 'slip_scans'),
+      );
+      await dir.create(recursive: true);
+      final ext = p.extension(source).isEmpty ? '.jpg' : p.extension(source);
+      final target = File(
+        p.join(dir.path, 'scan_${scan.id ?? DateTime.now().millisecondsSinceEpoch}$ext'),
+      );
+      await file.copy(target.path);
+      return target.path;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> dismissScan(SlipScan scan) async {

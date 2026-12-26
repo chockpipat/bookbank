@@ -25,6 +25,7 @@ class _OnboardingPage2State extends State<OnboardingPage2>
   @override
   void initState() {
     super.initState();
+    _selectedCurrency = context.read<LocalizationProvider>().currency;
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
@@ -206,9 +207,11 @@ class _OnboardingPage2State extends State<OnboardingPage2>
                           Center(
                             child: GestureDetector(
                               onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => PrivacyPolicyDialog(),
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const PrivacyPolicyDialog(),
+                                  ),
                                 );
                               },
                               child: Text(

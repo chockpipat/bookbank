@@ -112,6 +112,7 @@ class SlipScanBridge(
                     commitScan(
                         generation = call.argument<Number>("generation")?.toLong(),
                         dateAdded = call.argument<Number>("dateAdded")?.toLong(),
+                        imageId = call.argument<Number>("lastImageId")?.toLong(),
                     )
                     result.success(scanStateMap())
                 }
@@ -192,6 +193,7 @@ class SlipScanBridge(
         "initialized" to prefs.getBoolean(KEY_INITIALIZED, false),
         "lastGeneration" to prefs.getLong(KEY_LAST_GENERATION, 0L),
         "lastDateAdded" to prefs.getLong(KEY_LAST_DATE_ADDED, 0L),
+        "lastImageId" to prefs.getLong(KEY_LAST_IMAGE_ID, -1L),
         "mediaStoreVersion" to prefs.getString(KEY_MEDIA_STORE_VERSION, null),
         "lastScanAt" to prefs.getLong(KEY_LAST_SCAN_AT, 0L),
         "permission" to permissionStatusMap(),
@@ -200,7 +202,7 @@ class SlipScanBridge(
     private fun initializeScanner(): Map<String, Any?> {
         if (!prefs.getBoolean(KEY_INITIALIZED, false)) {
             val latest = latestCheckpoint()
-            commitCheckpoint(latest.first, latest.second)
+            commitCheckpoint(latest.generation, latest.dateAdded, imageId = latest.imageId)
             prefs.edit().putBoolean(KEY_INITIALIZED, true).apply()
         }
         return scanStateMap()
@@ -211,25 +213,27 @@ class SlipScanBridge(
         val storedVersion = prefs.getString(KEY_MEDIA_STORE_VERSION, null)
         if (storedVersion != null && storedVersion != version) {
             val latest = latestCheckpoint()
-            commitCheckpoint(latest.first, latest.second, version)
+            commitCheckpoint(latest.generation, latest.dateAdded, version, latest.imageId)
             return mapOf(
                 "images" to emptyList<Map<String, Any?>>(),
                 "reset" to true,
-                "latestGeneration" to latest.first,
-                "latestDateAdded" to latest.second,
+                "latestGeneration" to latest.generation,
+                "latestDateAdded" to latest.dateAdded,
+                "lastImageId" to latest.imageId,
             )
         }
 
         if (!prefs.getBoolean(KEY_INITIALIZED, false)) {
             val latest = latestCheckpoint()
-            commitCheckpoint(latest.first, latest.second, version)
+            commitCheckpoint(latest.generation, latest.dateAdded, version, latest.imageId)
             prefs.edit().putBoolean(KEY_INITIALIZED, true).apply()
             return mapOf(
                 "images" to emptyList<Map<String, Any?>>(),
                 "reset" to false,
                 "initialized" to true,
-                "latestGeneration" to latest.first,
-                "latestDateAdded" to latest.second,
+                "latestGeneration" to latest.generation,
+                "latestDateAdded" to latest.dateAdded,
+                "lastImageId" to latest.imageId,
             )
         }
 
@@ -245,6 +249,7 @@ class SlipScanBridge(
         val images = mutableListOf<Map<String, Any?>>()
         var maxGeneration = prefs.getLong(KEY_LAST_GENERATION, 0L)
         var maxDateAdded = prefs.getLong(KEY_LAST_DATE_ADDED, 0L)
+        var lastImageId = prefs.getLong(KEY_LAST_IMAGE_ID, -1L)
 
         context.contentResolver.query(
             imageContentUri(),
@@ -258,6 +263,7 @@ class SlipScanBridge(
                 images.add(image)
                 maxGeneration = maxOf(maxGeneration, image["generationAdded"] as? Long ?: 0L)
                 maxDateAdded = maxOf(maxDateAdded, image["dateAdded"] as? Long ?: 0L)
+                lastImageId = image["id"] as? Long ?: lastImageId
             }
         }
 
@@ -266,6 +272,7 @@ class SlipScanBridge(
             "reset" to false,
             "maxGeneration" to maxGeneration,
             "maxDateAdded" to maxDateAdded,
+            "lastImageId" to lastImageId,
             "mediaStoreVersion" to version,
         )
     }
@@ -308,11 +315,15 @@ class SlipScanBridge(
     }
 
     private fun buildSelection(useGeneration: Boolean): String {
-        val base = if (useGeneration) {
-            "${MediaStore.MediaColumns.GENERATION_ADDED} > ?"
+        // Include rows sharing the checkpoint generation/date but with a
+        // higher _ID, so a batch cut off mid-generation does not skip
+        // the remaining images of that generation.
+        val column = if (useGeneration) {
+            MediaStore.MediaColumns.GENERATION_ADDED
         } else {
-            "${MediaStore.Images.Media.DATE_ADDED} > ?"
+            MediaStore.Images.Media.DATE_ADDED
         }
+        val base = "($column > ? OR ($column = ? AND ${MediaStore.Images.Media._ID} > ?))"
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "($base) AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         } else {
@@ -321,11 +332,16 @@ class SlipScanBridge(
     }
 
     private fun buildSelectionArgs(useGeneration: Boolean): Array<String> {
-        return if (useGeneration) {
-            arrayOf(prefs.getLong(KEY_LAST_GENERATION, 0L).toString())
+        val checkpoint = if (useGeneration) {
+            prefs.getLong(KEY_LAST_GENERATION, 0L)
         } else {
-            arrayOf(prefs.getLong(KEY_LAST_DATE_ADDED, 0L).toString())
+            prefs.getLong(KEY_LAST_DATE_ADDED, 0L)
         }
+        return arrayOf(
+            checkpoint.toString(),
+            checkpoint.toString(),
+            prefs.getLong(KEY_LAST_IMAGE_ID, -1L).toString(),
+        )
     }
 
     private fun projection(): Array<String> {
@@ -392,14 +408,21 @@ class SlipScanBridge(
         return if (index >= 0 && !isNull(index)) getInt(index) else null
     }
 
-    private fun latestCheckpoint(): Pair<Long, Long> {
+    private data class Checkpoint(
+        val generation: Long,
+        val dateAdded: Long,
+        val imageId: Long,
+    )
+
+    private fun latestCheckpoint(): Checkpoint {
         var latestGeneration = 0L
         var latestDateAdded = 0L
+        var latestImageId = -1L
         val useGeneration = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         val sortOrder = if (useGeneration) {
-            "${MediaStore.MediaColumns.GENERATION_ADDED} DESC"
+            "${MediaStore.MediaColumns.GENERATION_ADDED} DESC, ${MediaStore.Images.Media._ID} DESC"
         } else {
-            "${MediaStore.Images.Media.DATE_ADDED} DESC"
+            "${MediaStore.Images.Media.DATE_ADDED} DESC, ${MediaStore.Images.Media._ID} DESC"
         }
         context.contentResolver.query(
             imageContentUri(),
@@ -413,6 +436,7 @@ class SlipScanBridge(
             sortOrder,
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
+                latestImageId = cursor.getLongOrNull(MediaStore.Images.Media._ID) ?: -1L
                 latestDateAdded = cursor.getLongOrNull(MediaStore.Images.Media.DATE_ADDED) ?: 0L
                 latestGeneration = if (useGeneration) {
                     cursor.getLongOrNull(MediaStore.MediaColumns.GENERATION_ADDED) ?: 0L
@@ -421,21 +445,32 @@ class SlipScanBridge(
                 }
             }
         }
-        return latestGeneration to latestDateAdded
+        return Checkpoint(latestGeneration, latestDateAdded, latestImageId)
     }
 
-    private fun commitScan(generation: Long?, dateAdded: Long?) {
+    private fun commitScan(
+        generation: Long?,
+        dateAdded: Long?,
+        imageId: Long?,
+    ) {
         commitCheckpoint(
             generation = generation ?: prefs.getLong(KEY_LAST_GENERATION, 0L),
             dateAdded = dateAdded ?: prefs.getLong(KEY_LAST_DATE_ADDED, 0L),
+            imageId = imageId ?: prefs.getLong(KEY_LAST_IMAGE_ID, -1L),
         )
         prefs.edit().putLong(KEY_LAST_SCAN_AT, System.currentTimeMillis() / 1000).apply()
     }
 
-    private fun commitCheckpoint(generation: Long, dateAdded: Long, version: String? = null) {
+    private fun commitCheckpoint(
+        generation: Long,
+        dateAdded: Long,
+        version: String? = null,
+        imageId: Long = prefs.getLong(KEY_LAST_IMAGE_ID, -1L),
+    ) {
         prefs.edit()
             .putLong(KEY_LAST_GENERATION, generation)
             .putLong(KEY_LAST_DATE_ADDED, dateAdded)
+            .putLong(KEY_LAST_IMAGE_ID, imageId)
             .putString(KEY_MEDIA_STORE_VERSION, version ?: mediaStoreVersion())
             .apply()
     }
@@ -543,6 +578,7 @@ class SlipScanBridge(
         const val KEY_INITIALIZED = "initialized"
         const val KEY_LAST_GENERATION = "last_generation"
         const val KEY_LAST_DATE_ADDED = "last_date_added"
+        const val KEY_LAST_IMAGE_ID = "last_image_id"
         const val KEY_MEDIA_STORE_VERSION = "media_store_version"
         const val KEY_LAST_SCAN_AT = "last_scan_at"
     }

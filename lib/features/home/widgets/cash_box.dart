@@ -29,35 +29,14 @@ class UnallocatedSummary extends StatefulWidget {
 }
 
 // ─────────── State ──────────
-class _UnallocatedSummaryState extends State<UnallocatedSummary>
-    with SingleTickerProviderStateMixin {
+class _UnallocatedSummaryState extends State<UnallocatedSummary> {
   bool _isHovering = false;
-  late AnimationController _glowController;
-  late Animation<double> _glowAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _glowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    )..repeat(reverse: true);
-    _glowAnim = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _glowController.dispose();
-    super.dispose();
-  }
 
   static const String cashBoxGroupId = 'CashBox';
 
-  GroupDragData get _dragData => GroupDragData(
+  GroupDragData _dragData(String groupName) => GroupDragData(
     groupId: cashBoxGroupId,
-    groupName: 'Cash Box',
+    groupName: groupName,
     groupAmount: widget.unallocatedAmount,
     iconKey: 'lucide:wallet',
   );
@@ -70,7 +49,7 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
     final loc = locProvider.loc;
 
     return LongPressDraggable<GroupDragData>(
-      data: _dragData,
+      data: _dragData(loc.cashBox),
       delay: const Duration(milliseconds: 350),
       onDragStarted: () {
         HapticFeedback.mediumImpact();
@@ -181,53 +160,48 @@ class _UnallocatedSummaryState extends State<UnallocatedSummary>
   }) {
     final loc = locProvider.loc;
 
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (context, child) {
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: double.infinity,
-          height: 75.h,
-          padding: EdgeInsets.all(12.r),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(14.r),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: double.infinity,
+      height: 75.h,
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.cashBox,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12.sp,
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-
-                  Text(
-                    locProvider.formatAmount(widget.unallocatedAmount),
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 16.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              Text(
+                loc.cashBox,
+                style: textTheme.bodySmall?.copyWith(
+                  fontSize: 12.sp,
+                  color: Colors.white.withValues(alpha: 0.5),
+                ),
               ),
+              SizedBox(height: 4.h),
 
-              Icon(
-                LucideIcons.package,
-                size: 45.sp,
-                color: Colors.white.withValues(alpha: 0.1),
+              Text(
+                locProvider.formatAmount(widget.unallocatedAmount),
+                style: textTheme.bodySmall?.copyWith(
+                  fontSize: 16.sp,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
-        );
-      },
+
+          Icon(
+            LucideIcons.package,
+            size: 45.sp,
+            color: Colors.white.withValues(alpha: 0.1),
+          ),
+        ],
+      ),
     );
   }
 }

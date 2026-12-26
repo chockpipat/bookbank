@@ -15,7 +15,7 @@ import 'package:tangrao/data/db_helper.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/group_edit_dialog.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
-import 'package:tangrao/Widgets/hasError.dart';
+import 'package:tangrao/Widgets/has_error.dart';
 
 class EditGroupSgreen extends StatefulWidget {
   const EditGroupSgreen({super.key});

@@ -345,6 +345,23 @@ class DatabaseHelper {
     return await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Delete every row in all tables (used by the "Delete Data" setting).
+  Future<void> clearAllData() async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final table in const [
+        'transactions',
+        'group_settings',
+        'notes',
+        'quick_notes',
+        'urgent_items',
+        'slip_scans',
+      ]) {
+        await txn.delete(table);
+      }
+    });
+  }
+
   // ────────── Group Settings Operations ──────────
 
   /// Read all group settings
@@ -379,16 +396,6 @@ class DatabaseHelper {
     );
   }
 
-  /// Update or insert group settings
-  Future<int> upsertGroupSettings(GroupSettings settings) async {
-    final db = await database;
-    return await db.insert(
-      'group_settings',
-      settings.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
-
   /// Update group settings by id
   Future<int> updateGroupSettings(GroupSettings settings) async {
     final db = await database;
@@ -401,10 +408,46 @@ class DatabaseHelper {
     );
   }
 
-  /// Delete group settings by id
+  /// Delete group settings by id and reassign its references so no
+  /// transaction or urgent item is left pointing at a deleted group.
   Future<int> deleteGroupSettings(int id) async {
     final db = await database;
-    return await db.delete('group_settings', where: 'id = ?', whereArgs: [id]);
+    return await db.transaction((txn) async {
+      final rows = await txn.query(
+        'group_settings',
+        columns: ['groupId'],
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      final deleted = await txn.delete(
+        'group_settings',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      if (deleted == 0 || rows.isEmpty) return deleted;
+
+      final groupId = rows.first['groupId'] as String;
+      await txn.update(
+        'transactions',
+        {'moneyGroup': 'CashBox'},
+        where: 'moneyGroup = ?',
+        whereArgs: [groupId],
+      );
+      // Group-to-group transfers keep the source group in moneyList.
+      await txn.update(
+        'transactions',
+        {'moneyList': 'CashBox'},
+        where: 'moneyList = ? AND moneyType = ?',
+        whereArgs: [groupId, 'transfer'],
+      );
+      await txn.update(
+        'urgent_items',
+        {'category': 'CashBox'},
+        where: 'category = ?',
+        whereArgs: [groupId],
+      );
+      return deleted;
+    });
   }
 
   /// Persist a new ordering for all group settings
@@ -615,26 +658,9 @@ class DatabaseHelper {
     return SlipScan.fromMap(maps.first);
   }
 
-  Future<SlipScan?> getSlipScanById(int id) async {
+  Future<List<SlipScan>> getSlipScans() async {
     final db = await database;
-    final maps = await db.query(
-      'slip_scans',
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (maps.isEmpty) return null;
-    return SlipScan.fromMap(maps.first);
-  }
-
-  Future<List<SlipScan>> getSlipScans({String? status}) async {
-    final db = await database;
-    final maps = await db.query(
-      'slip_scans',
-      where: status == null ? null : 'status = ?',
-      whereArgs: status == null ? null : [status],
-      orderBy: 'id DESC',
-    );
+    final maps = await db.query('slip_scans', orderBy: 'id DESC');
     return maps.map((map) => SlipScan.fromMap(map)).toList();
   }
 

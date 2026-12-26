@@ -26,7 +26,6 @@ class _TransactionAmountState extends State<TransactionAmount> {
   final TextEditingController controller = TextEditingController();
 
   double? _latestAmount;
-  double? _popularAmount;
 
   @override
   void initState() {
@@ -41,33 +40,24 @@ class _TransactionAmountState extends State<TransactionAmount> {
     super.dispose();
   }
 
-  // ────────── Load latest & most-used amounts ──────────
+  // ────────── Load latest amount ──────────
   Future<void> _loadAmounts() async {
     try {
       final transactions = await DatabaseHelper.instance.getAllData();
       if (!mounted || transactions.isEmpty) return;
 
-      // Latest transaction (already ordered by id DESC)
-      final latest = transactions.first.amount.toDouble();
-
-      // Most frequently used amount
-      final counts = <double, int>{};
-      for (final t in transactions) {
-        final amount = t.amount.toDouble();
-        counts[amount] = (counts[amount] ?? 0) + 1;
-      }
-      double popular = latest;
-      int maxCount = 0;
-      counts.forEach((amount, count) {
-        if (count > maxCount) {
-          maxCount = count;
-          popular = amount;
-        }
-      });
+      // Latest transaction by date (fall back to insertion order on ties)
+      final sorted = [...transactions]
+        ..sort((a, b) {
+          final da = DateTime.tryParse(a.date ?? '') ?? DateTime(1970);
+          final db = DateTime.tryParse(b.date ?? '') ?? DateTime(1970);
+          final cmp = db.compareTo(da);
+          return cmp != 0 ? cmp : (b.id ?? 0).compareTo(a.id ?? 0);
+        });
+      final latest = sorted.first.amount.toDouble();
 
       setState(() {
         _latestAmount = latest;
-        _popularAmount = popular;
       });
     } catch (_) {}
   }
@@ -149,25 +139,24 @@ class _TransactionAmountState extends State<TransactionAmount> {
           SizedBox(height: 8.h),
 
           // ────────── Quick Amount Buttons ──────────
-          if (_latestAmount != null || _popularAmount != null)
+          if (_latestAmount != null)
             Row(
               children: [
                 // Latest Transaction Button
-                if (_latestAmount != null)
-                  FilledButton.icon(
-                    onPressed: () => _applyAmount(_latestAmount!),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: theme.colorScheme.surface,
-                      foregroundColor: theme.colorScheme.onSurface,
-                      side: BorderSide(color: theme.colorScheme.surface),
-                    ),
-                    icon: Icon(LucideIcons.rotateCcwClock, size: 16.w),
-                    label: Text(
-                      '${loc.latest} : ฿ ${_formatAmount(_latestAmount!)}',
-                      style: TextStyle(fontSize: 12.sp),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                FilledButton.icon(
+                  onPressed: () => _applyAmount(_latestAmount!),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.surface,
+                    foregroundColor: theme.colorScheme.onSurface,
+                    side: BorderSide(color: theme.colorScheme.surface),
                   ),
+                  icon: Icon(LucideIcons.rotateCcwClock, size: 16.w),
+                  label: Text(
+                    '${loc.latest} : ${locProvider.formatAmount(_latestAmount!)}',
+                    style: TextStyle(fontSize: 12.sp),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
         ],

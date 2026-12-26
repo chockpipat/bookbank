@@ -10,7 +10,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/features/home/home_screen.dart';
 import 'package:tangrao/features/dashboard/dashboard_screen.dart';
 import 'package:tangrao/features/records/record_screen.dart';
-import 'package:tangrao/features/notebook/noteBook_screen.dart';
+import 'package:tangrao/features/notebook/notebook_screen.dart';
 import 'package:tangrao/features/setting/setting_screen.dart';
 
 // ────────── Stateful Widget ──────────
@@ -24,8 +24,8 @@ class HomePage extends StatefulWidget {
 // ────────── State Management ──────────
 class _HomePageState extends State<HomePage> {
   int currentIndex = 0;
-  Key _homeKey = UniqueKey();
-  Key _recordKey = UniqueKey();
+  final Key _homeKey = UniqueKey();
+  final Key _recordKey = UniqueKey();
 
   // Pages to navigate
   List<Widget> get pages => [
@@ -98,7 +98,9 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       extendBody: true,
-      body: pages[currentIndex],
+      // IndexedStack keeps every tab alive so switching tabs does not
+      // rebuild screens or refetch their data.
+      body: IndexedStack(index: currentIndex, children: pages),
       bottomNavigationBar: SafeArea(
         child: SizedBox(
           height: 80.h,

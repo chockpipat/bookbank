@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:tangrao/data/database.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/features/notebook/providers/note_provider.dart';
 
 class NoteCard extends StatelessWidget {
   final NoteModel note;
@@ -30,7 +31,9 @@ class NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final loc = context.watch<LocalizationProvider>().loc;
+    final locProvider = context.watch<LocalizationProvider>();
+    final loc = locProvider.loc;
+    final noteProvider = context.read<NoteProvider>();
     final cardColor = Color(note.colorValue);
 
     return GestureDetector(
@@ -99,11 +102,7 @@ class NoteCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: Text(
-                        note.category == 'General'
-                            ? loc.categoryGeneral
-                            : note.category == 'Finance'
-                            ? loc.categoryFinance
-                            : loc.categoryGoals,
+                        noteProvider.noteCategoryLabel(note.category, locProvider),
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
@@ -135,11 +134,7 @@ class NoteCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: Text(
-                        note.category == 'General'
-                            ? loc.categoryGeneral
-                            : note.category == 'Finance'
-                            ? loc.categoryFinance
-                            : loc.categoryGoals,
+                        noteProvider.noteCategoryLabel(note.category, locProvider),
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,

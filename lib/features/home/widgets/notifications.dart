@@ -1,12 +1,90 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
-class Notifications extends StatefulWidget {
+import 'package:tangrao/core/localization/localization_provider.dart';
+import 'package:tangrao/data/database.dart';
+import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
+
+class Notifications extends StatelessWidget {
   const Notifications({super.key});
 
+  static String _formatTime(SlipScan scan) {
+    final raw = scan.updatedAt ?? scan.createdAt ?? scan.dateTime;
+    if (raw == null || raw.isEmpty) return '';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return '';
+    return DateFormat('dd/MM HH:mm').format(parsed.toLocal());
+  }
+
   @override
-  State<Notifications> createState() => _NotificationsState();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locProvider = context.watch<LocalizationProvider>();
+    final loc = locProvider.loc;
+    final scans = context.watch<SlipScanProvider>().actionableScans;
+
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 62.h,
+        actionsPadding: EdgeInsets.symmetric(horizontal: 20.w),
+
+        // ────────── Back button ──────────
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(
+            LucideIcons.chevronLeft,
+            color: theme.colorScheme.onSurface,
+            size: 28.sp,
+          ),
+        ),
+
+        // ────────── Title ──────────
+        title: Text(
+          loc.notifications,
+          style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 14.sp),
+        ),
+      ),
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 100.h),
+        child: scans.isEmpty
+            ? Center(
+                child: Text(
+                  loc.noNotifications,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
+              )
+            : ListView.builder(
+                itemCount: scans.length,
+                itemBuilder: (context, index) {
+                  final scan = scans[index];
+                  final failed = scan.status == 'failed';
+                  final parts = <String>[
+                    if (scan.amount != null)
+                      locProvider.formatAmount(scan.amount!.toDouble()),
+                    if (scan.direction == 'income')
+                      loc.income
+                    else if (scan.direction == 'expense')
+                      loc.expense,
+                    if (failed) loc.statusFailed else loc.statusReview,
+                  ];
+
+                  return NotificationItem(
+                    title: scan.bank ?? loc.reviewSlip,
+                    description: parts.join(' • '),
+                    time: _formatTime(scan),
+                    type: failed ? 'info' : 'scan',
+                  );
+                },
+              ),
+      ),
+    );
+  }
 }
 
 class NotificationItem extends StatelessWidget {
@@ -96,63 +174,6 @@ class NotificationItem extends StatelessWidget {
             style: TextStyle(color: theme.colorScheme.outline, fontSize: 12.sp),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NotificationsState extends State<Notifications> {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 62.h,
-        actionsPadding: EdgeInsets.symmetric(horizontal: 20.w),
-
-        // ────────── Back button ──────────
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(
-            LucideIcons.chevronLeft,
-            color: theme.colorScheme.onSurface,
-            size: 28.sp,
-          ),
-        ),
-
-        // ────────── Title ──────────
-        title: Text(
-          'Notifications',
-          style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 14.sp),
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 100.h),
-        child: Column(
-          children: [
-            NotificationItem(
-              title: 'New book available',
-              description: 'A new book has been added to the library',
-              time: '2 hours ago',
-              type: 'scan',
-            ),
-
-            NotificationItem(
-              title: 'New note available',
-              description: 'A new note has been added to the library',
-              time: '2 hours ago',
-              type: 'note',
-            ),
-
-            NotificationItem(
-              title: 'New book available',
-              description: 'A new book has been added to the library',
-              time: '2 hours ago',
-              type: 'info',
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -22,12 +22,14 @@ class RecordListItem extends StatefulWidget {
     this.onView,
     this.onEdit,
     this.onDelete,
+    this.isDelete = false,
   });
 
   final MyData item;
   final bool isMultiSelectMode;
   final bool isSelected;
   final bool showDateHeader;
+  final bool isDelete;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onView;
@@ -76,6 +78,7 @@ class _RecordListItemState extends State<RecordListItem> {
     required String label,
     required Color color,
     required VoidCallback? onTap,
+    bool isLast = false,
   }) {
     return Expanded(
       child: InkWell(
@@ -87,7 +90,7 @@ class _RecordListItemState extends State<RecordListItem> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
-            borderRadius: label == 'Delete'
+            borderRadius: isLast
                 ? BorderRadius.only(
                     topRight: Radius.circular(14.r),
                     bottomRight: Radius.circular(14.r),
@@ -124,6 +127,10 @@ class _RecordListItemState extends State<RecordListItem> {
 
   // ────────── Labels ──────────
   String _groupName(String groupId) {
+    // Empty group or the reserved id both mean the Cash Box.
+    if (groupId.isEmpty || groupId == 'CashBox') {
+      return context.read<LocalizationProvider>().loc.cashBox;
+    }
     return context
             .read<GroupSettingsProvider>()
             .getGroupSettings(groupId)
@@ -175,7 +182,7 @@ class _RecordListItemState extends State<RecordListItem> {
         ? loc.alternate
         : (item.title == 'Anonymous' ? loc.anonymous : (item.title ?? ''));
 
-    return GestureDetector(
+    final card = GestureDetector(
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
       child: Padding(
@@ -220,6 +227,7 @@ class _RecordListItemState extends State<RecordListItem> {
                                 label: loc.delete,
                                 color: Colors.red,
                                 onTap: widget.onDelete,
+                                isLast: true,
                               ),
                             ],
                           ),
@@ -372,6 +380,11 @@ class _RecordListItemState extends State<RecordListItem> {
         ),
       ),
     );
+
+    if (widget.isDelete) {
+      return IgnorePointer(child: Opacity(opacity: 0.5, child: card));
+    }
+    return card;
   }
 
   // ────────── Chip Builder ──────────

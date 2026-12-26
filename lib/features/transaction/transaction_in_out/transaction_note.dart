@@ -166,7 +166,7 @@ class _TransactionNoteState extends State<TransactionNote> {
   }
 
   void _openManageNotes() {
-    Navigator.pop(context);
+    _closeDropdown();
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const ManageNotesScreen()),

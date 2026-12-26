@@ -56,29 +56,8 @@ class GroupCard extends StatefulWidget {
   State<GroupCard> createState() => _GroupCardState();
 }
 
-class _GroupCardState extends State<GroupCard>
-    with SingleTickerProviderStateMixin {
+class _GroupCardState extends State<GroupCard> {
   bool _isHovering = false;
-  late AnimationController _glowController;
-  late Animation<double> _glowAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _glowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    )..repeat(reverse: true);
-    _glowAnim = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _glowController.dispose();
-    super.dispose();
-  }
 
   GroupDragData get _dragData => GroupDragData(
     groupId: widget.groupId,
@@ -253,57 +232,52 @@ class _GroupCardState extends State<GroupCard>
     required bool isHovering,
   }) {
     final iconOverlay = _buildIconOverlay(theme);
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (context, child) {
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          height: 130.h,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: theme.colorScheme.secondary, width: 3.w),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 130.h,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: theme.colorScheme.secondary, width: 3.w),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10.r),
+              child: _buildBackground(theme),
+            ),
           ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10.r),
-                  child: _buildBackground(theme),
+
+          if (iconOverlay != null)
+            Positioned(
+              top: 12.h,
+              left: 8.w,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(7.r),
+                child: iconOverlay,
+              ),
+            ),
+
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: EdgeInsets.all(12.r),
+                child: _CardContent(
+                  theme: theme,
+                  locProvider: locProvider,
+                  groupName: widget.groupName,
+                  groupAmount: widget.groupAmount,
+                  savingsGoalEnabled: widget.savingsGoalEnabled,
+                  savingsGoalAmount: widget.savingsGoalAmount,
+                  isOnImage: _hasImage,
                 ),
               ),
-
-              if (iconOverlay != null)
-                Positioned(
-                  top: 12.h,
-                  left: 8.w,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(7.r),
-                    child: iconOverlay,
-                  ),
-                ),
-
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: EdgeInsets.all(12.r),
-                    child: _CardContent(
-                      theme: theme,
-                      locProvider: locProvider,
-                      groupName: widget.groupName,
-                      groupAmount: widget.groupAmount,
-                      savingsGoalEnabled: widget.savingsGoalEnabled,
-                      savingsGoalAmount: widget.savingsGoalAmount,
-                      isOnImage: _hasImage,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

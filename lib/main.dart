@@ -11,6 +11,7 @@ import 'package:tangrao/features/onboarding/providers/onboarding_provider.dart';
 import 'package:tangrao/features/transaction/transaction_scan/providers/slip_scan_provider.dart';
 
 // ────────── Theme & Localization ──────────
+import 'package:tangrao/core/settings/app_settings_provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 
@@ -22,6 +23,7 @@ import 'package:tangrao/features/onboarding/onboarding_page_1.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   // initialize database factory for desktop platforms
   if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
@@ -37,7 +39,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -53,6 +54,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => OnboardingProvider()),
             ChangeNotifierProvider(create: (_) => SlipScanProvider()),
             ChangeNotifierProvider(create: (_) => SpendingLimitProvider()),
+            ChangeNotifierProvider(create: (_) => AppSettingsProvider()),
           ],
 
           // ────────── Theme Provider ──────────
@@ -65,6 +67,7 @@ class MyApp extends StatelessWidget {
                 themeMode: themeProvider.isDarkMode
                     ? ThemeMode.dark
                     : ThemeMode.light,
+                locale: context.watch<LocalizationProvider>().locale,
                 localizationsDelegates:
                     material_ui.GlobalMaterialLocalizations.delegates,
                 home: const OnboardingWrapper(),

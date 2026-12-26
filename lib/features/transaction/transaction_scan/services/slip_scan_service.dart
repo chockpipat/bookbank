@@ -251,6 +251,7 @@ class SlipScanService {
     await _methodChannel.invokeMethod<Map<String, dynamic>>('commitScan', {
       'generation': fetched['maxGeneration'] ?? fetched['latestGeneration'],
       'dateAdded': fetched['maxDateAdded'] ?? fetched['latestDateAdded'],
+      'lastImageId': fetched['lastImageId'],
     });
   }
 

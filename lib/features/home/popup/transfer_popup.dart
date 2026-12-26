@@ -70,8 +70,16 @@ class _TransferPopupState extends State<TransferPopup>
     try {
       final transactions = await DatabaseHelper.instance.getAllData();
       if (!mounted || transactions.isEmpty) return;
+      // Latest transaction by date (fall back to insertion order on ties)
+      final sorted = [...transactions]
+        ..sort((a, b) {
+          final da = DateTime.tryParse(a.date ?? '') ?? DateTime(1970);
+          final db = DateTime.tryParse(b.date ?? '') ?? DateTime(1970);
+          final cmp = db.compareTo(da);
+          return cmp != 0 ? cmp : (b.id ?? 0).compareTo(a.id ?? 0);
+        });
       setState(() {
-        _latestAmount = transactions.first.amount.toDouble();
+        _latestAmount = sorted.first.amount.toDouble();
       });
     } catch (_) {}
   }
@@ -339,24 +347,22 @@ class _TransferPopupState extends State<TransferPopup>
               SizedBox(
                 width: double.infinity,
                 height: 45.h,
-                child: Expanded(
-                  child: ElevatedButton(
-                    onPressed: _validate,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 12.h),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(7.r),
-                      ),
+                child: ElevatedButton(
+                  onPressed: _validate,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(7.r),
                     ),
-                    child: Text(
-                      loc.transferMoney,
-                      style: TextStyle(
-                        fontSize: AppSize.s.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  child: Text(
+                    loc.transferMoney,
+                    style: TextStyle(
+                      fontSize: AppSize.s.sp,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -367,19 +373,17 @@ class _TransferPopupState extends State<TransferPopup>
               SizedBox(
                 width: double.infinity,
                 height: 45.h,
-                child: Expanded(
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.onSurface,
-                      padding: EdgeInsets.symmetric(vertical: 12.h),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(7.r),
-                      ),
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(7.r),
                     ),
-                    child: Text(loc.cancel),
                   ),
+                  child: Text(loc.cancel),
                 ),
               ),
             ],

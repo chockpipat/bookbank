@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 // ────────── Local Imports ──────────
 import 'package:tangrao/Widgets/select_date_time.dart';
+import 'package:tangrao/core/localization/app_localizations.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 import 'package:tangrao/data/database.dart';
@@ -20,13 +21,19 @@ import 'package:tangrao/features/transaction/transaction_in_out/transaction_note
 import 'package:tangrao/features/transaction/transaction_in_out/transaction_wallwt.dart';
 import 'package:tangrao/features/transaction/transaction_in_out/transaction_category.dart';
 import 'package:tangrao/features/transaction/transaction_in_out/confirm_transaction_dialog.dart';
-import 'package:tangrao/Widgets/hasError.dart';
+import 'package:tangrao/Widgets/has_error.dart';
+
+enum TransactionKind { income, expense, transfer }
 
 class TransactionScreen extends StatefulWidget {
-  final String title;
+  final TransactionKind kind;
   final MyData? existingItem;
 
-  const TransactionScreen({super.key, required this.title, this.existingItem});
+  const TransactionScreen({
+    super.key,
+    required this.kind,
+    this.existingItem,
+  });
 
   @override
   State<TransactionScreen> createState() => _TransactionScreenState();
@@ -47,8 +54,14 @@ class _TransactionScreenState extends State<TransactionScreen> {
   bool _isErrorAmount = false;
   bool _isInsufficientFunds = false;
 
-  bool get _isIncome => widget.title == 'Tang in';
-  bool get _isTransfer => widget.title == 'Transfer';
+  bool get _isIncome => widget.kind == TransactionKind.income;
+  bool get _isTransfer => widget.kind == TransactionKind.transfer;
+
+  String _kindTitle(AppLocalizations loc) => switch (widget.kind) {
+    TransactionKind.income => loc.income,
+    TransactionKind.expense => loc.expense,
+    TransactionKind.transfer => loc.transfer,
+  };
 
   @override
   void initState() {
@@ -331,7 +344,9 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Icon(
-                _isIncome
+                _isTransfer
+                    ? LucideIcons.arrowLeftRight
+                    : _isIncome
                     ? LucideIcons.arrowDownToLine
                     : LucideIcons.arrowUpFromLine,
                 color: theme.colorScheme.onPrimary,
@@ -344,7 +359,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.title, style: TextStyle(fontSize: 14.sp)),
+                Text(_kindTitle(loc), style: TextStyle(fontSize: 14.sp)),
                 SizedBox(height: 2.h),
 
                 // Total Balance
@@ -360,40 +375,12 @@ class _TransactionScreenState extends State<TransactionScreen> {
           ],
         ),
 
-        // ────────── Info ──────────
-        actions: [
-          IconButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                    title: Text("Info"),
-                    content: Text("This is an info dialog"),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: Text("Close"),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-            icon: Icon(LucideIcons.info, size: 20.sp),
-          ),
-        ],
       ),
 
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.title == "Transfer") ...[
+          if (_isTransfer) ...[
             Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20.w, 15.h, 20.w, 0),
@@ -409,6 +396,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                             setState(() {
                               _amount = value ?? '';
                               _isErrorAmount = false;
+                              _isInsufficientFunds = false;
                             });
                           },
                         ),
@@ -521,6 +509,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                             setState(() {
                               _amount = value ?? '';
                               _isErrorAmount = false;
+                              _isInsufficientFunds = false;
                             });
                           },
                         ),

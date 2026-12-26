@@ -10,7 +10,7 @@ import 'package:tangrao/core/localization/localization_provider.dart';
 import 'package:tangrao/core/theme/app_theme.dart';
 
 // ────────── Widgets ──────────
-import 'package:tangrao/features/setting/widgets/urgentItems_manage_screen.dart';
+import 'package:tangrao/features/setting/widgets/urgent_items_manage_screen.dart';
 import 'package:tangrao/features/setting/widgets/quick_note_icons.dart';
 import 'package:tangrao/Widgets/header/header.dart';
 import 'package:tangrao/features/home/widgets/dashboard_summary.dart';
@@ -21,10 +21,10 @@ import 'package:tangrao/features/home/popup/transfer_popup.dart';
 import 'package:tangrao/features/home/widgets/urgent_items.dart';
 import 'package:tangrao/utils/calculations.dart';
 import 'package:tangrao/features/home/widgets/menu_items.dart';
-import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/edit_group_screen.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
 import 'package:tangrao/features/transaction/transaction_screen.dart';
-import 'package:tangrao/Widgets/hasError.dart';
+import 'package:tangrao/Widgets/has_error.dart';
 import 'package:tangrao/features/transaction/transaction_scan/scan_screen.dart';
 
 // ────────── Database ──────────
@@ -609,7 +609,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 MenuItems(
-                                  late: 'Tang in',
+                                  late: loc.income,
                                   icon: LucideIcons.arrowDownToLine,
                                   onPressed: () {
                                     Navigator.of(context)
@@ -617,7 +617,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 TransactionScreen(
-                                                  title: 'Tang in',
+                                                  kind: TransactionKind.income,
                                                 ),
                                           ),
                                         )
@@ -626,7 +626,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
 
                                 MenuItems(
-                                  late: 'Tang out',
+                                  late: loc.expense,
                                   icon: LucideIcons.arrowUpFromLine,
                                   onPressed: () {
                                     Navigator.of(context)
@@ -634,7 +634,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 TransactionScreen(
-                                                  title: 'Tang out',
+                                                  kind: TransactionKind.expense,
                                                 ),
                                           ),
                                         )
@@ -643,7 +643,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
 
                                 MenuItems(
-                                  late: 'Transfer',
+                                  late: loc.transfer,
                                   icon: LucideIcons.repeat,
                                   onPressed: () {
                                     Navigator.of(context)
@@ -651,7 +651,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 TransactionScreen(
-                                                  title: 'Transfer',
+                                                  kind: TransactionKind.transfer,
                                                 ),
                                           ),
                                         )
@@ -660,7 +660,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
 
                                 MenuItems(
-                                  late: 'Scan',
+                                  late: loc.scanImages,
                                   icon: LucideIcons.scan,
                                   onPressed: () {
                                     Navigator.of(context).push(
@@ -679,7 +679,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Urgent Items',
+                                  loc.urgentItems,
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     color: theme.colorScheme.onSurface,

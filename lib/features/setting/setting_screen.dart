@@ -1,14 +1,20 @@
 // ────────── Packages & Providers ──────────
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 import 'package:tangrao/features/setting/widgets/privacy_policy_dialog.dart';
+import 'package:tangrao/features/notebook/providers/note_provider.dart';
+import 'package:tangrao/core/settings/app_settings_provider.dart';
 
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/about_sgreen.dart';
-import 'package:tangrao/features/setting/widgets/editGroup/editGroup_sgreen.dart';
+import 'package:tangrao/features/setting/widgets/editGroup/edit_group_screen.dart';
 import 'package:tangrao/features/setting/widgets/manage_notes_screen.dart';
 import 'package:tangrao/features/setting/widgets/currency_setting_screen.dart';
 import 'package:tangrao/features/setting/widgets/language_setting_screen.dart';
@@ -242,6 +248,95 @@ class _SettingScreenState extends State<SettingScreen> {
     }
   }
 
+  // ────────── Export all transactions to a CSV file ──────────
+  Future<void> _exportData() async {
+    final loc = context.read<LocalizationProvider>().loc;
+    try {
+      final rows = await DatabaseHelper.instance.getAllData();
+      String cell(String? value) =>
+          '"${(value ?? '').replaceAll('"', '""').replaceAll('\n', ' ')}"';
+
+      final buffer = StringBuffer()
+        ..writeln(
+          'id,date,title,type,position,group,amount,source,occurredAt',
+        );
+      for (final t in rows) {
+        buffer.writeln(
+          [
+            t.id ?? '',
+            cell(t.date),
+            cell(t.title),
+            cell(t.moneyType),
+            cell(t.moneyList),
+            cell(t.moneyGroup),
+            t.amount,
+            cell(t.source),
+            cell(t.occurredAt),
+          ].join(','),
+        );
+      }
+
+      final dir = await getApplicationDocumentsDirectory();
+      final exportDir = Directory('${dir.path}/exports');
+      if (!await exportDir.exists()) {
+        await exportDir.create(recursive: true);
+      }
+      final file = File(
+        '${exportDir.path}/transactions_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.csv',
+      );
+      await file.writeAsString(buffer.toString());
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(loc.exportDataSuccessAt(file.path))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.exportFailed)));
+    }
+  }
+
+  // ────────── Delete all local data after confirmation ──────────
+  Future<void> _deleteAllData() async {
+    final loc = context.read<LocalizationProvider>().loc;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(loc.deleteData),
+        content: Text(loc.confirmDeleteAllData),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(loc.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(loc.confirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    await DatabaseHelper.instance.clearAllData();
+    if (!mounted) return;
+
+    final groupProvider = context.read<GroupSettingsProvider>();
+    final noteProvider = context.read<NoteProvider>();
+    final scanProvider = context.read<SlipScanProvider>();
+    await groupProvider.refresh();
+    await noteProvider.loadNotes();
+    await scanProvider.loadScans();
+    _loadQuickNotesCount();
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(loc.dataDeleted)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -368,35 +463,6 @@ class _SettingScreenState extends State<SettingScreen> {
               ),
               SizedBox(height: 20.h),
 
-              // ────────── Notifications ──────────
-              SettingBackingClasses.settingMenuItem(
-                context: context,
-                title: loc.notificationsFromLogs,
-                child: Column(
-                  children: [
-                    SettingMenuItem(
-                      title: loc.notificationsFromLogs,
-                      icon: LucideIcons.bell,
-                      switchValue: context.watch<ThemeProvider>().isDarkMode,
-                      onSwitchChanged: (_) =>
-                          context.read<ThemeProvider>().toggleTheme(),
-                    ).build(context),
-
-                    SettingMenuItem(
-                      title: loc.scanNotification,
-                      icon: LucideIcons.bell,
-                      switchValue: context
-                          .watch<SlipScanProvider>()
-                          .notifyOnScan,
-                      onSwitchChanged: (value) => context
-                          .read<SlipScanProvider>()
-                          .setNotifyOnScan(value),
-                    ).build(context),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20.h),
-
               // ────────── Advanced settings ──────────
               SettingBackingClasses.settingMenuItem(
                 context: context,
@@ -406,9 +472,12 @@ class _SettingScreenState extends State<SettingScreen> {
                     SettingMenuItem(
                       title: loc.negativeAmount,
                       icon: LucideIcons.banknoteX,
-                      switchValue: context.watch<ThemeProvider>().isDarkMode,
-                      onSwitchChanged: (_) =>
-                          context.read<ThemeProvider>().toggleTheme(),
+                      switchValue: context
+                          .watch<AppSettingsProvider>()
+                          .negativeAmountEnabled,
+                      onSwitchChanged: (value) => context
+                          .read<AppSettingsProvider>()
+                          .setNegativeAmountEnabled(value),
                     ).build(context),
 
                     SettingMenuItem(
@@ -471,26 +540,17 @@ class _SettingScreenState extends State<SettingScreen> {
                     const Divider(color: Colors.grey),
 
                     SettingMenuItem(
-                      title: 'Import Data (.csv)',
-                      icon: LucideIcons.databaseArrowDown,
-                      offChevronRight: true,
-                    ).build(context),
-
-                    SettingMenuItem(
                       title: '${loc.downloadData} (.csv)',
                       icon: LucideIcons.download,
                       offChevronRight: true,
+                      onTap: _exportData,
                     ).build(context),
 
                     SettingMenuItem(
                       title: loc.deleteData,
                       icon: LucideIcons.trash,
                       offChevronRight: true,
-                      onTap: () {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(loc.deleteData)));
-                      },
+                      onTap: _deleteAllData,
                     ).build(context),
                   ],
                 ),

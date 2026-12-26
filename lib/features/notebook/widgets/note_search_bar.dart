@@ -17,7 +17,12 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
+    _searchController = TextEditingController(
+      text: context.read<NoteProvider>().searchQuery,
+    );
+    _searchController.addListener(() {
+      context.read<NoteProvider>().setSearchQuery(_searchController.text);
+    });
   }
 
   @override
@@ -36,6 +41,32 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Search field
+        TextField(
+          controller: _searchController,
+          style: TextStyle(fontSize: 12.sp),
+          decoration: InputDecoration(
+            hintText: loc.loc.search,
+            hintStyle: TextStyle(
+              fontSize: 12.sp,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
+            prefixIcon: Icon(
+              Icons.search,
+              size: 18.sp,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
+            isDense: true,
+            filled: true,
+            fillColor: theme.colorScheme.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.r),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        SizedBox(height: 8.h),
+
         // Category Chips
         SizedBox(
           height: 34.h,

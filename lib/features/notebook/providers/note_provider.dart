@@ -34,6 +34,48 @@ class NoteProvider extends ChangeNotifier {
     return localizedCategory; // fallback
   }
 
+  /// Categories offered when creating/editing a note (no "All" entry).
+  List<String> getNoteCategories(LocalizationProvider loc) {
+    final l = loc.loc;
+    return [l.categoryGeneral, l.categoryFinance, l.categoryGoals];
+  }
+
+  /// Maps a localized category name (or an already-internal key) to its
+  /// internal key. Unknown values are returned unchanged.
+  String noteCategoryKey(String value, LocalizationProvider loc) {
+    final l = loc.loc;
+    return switch (value) {
+      _ when value == l.categoryGeneral || value == 'General' => 'General',
+      _ when value == l.categoryFinance || value == 'Finance' => 'Finance',
+      _ when value == l.categoryGoals || value == 'Goals' => 'Goals',
+      _ when value == l.categoryFood || value == 'Food' => 'Food',
+      _ when value == l.categoryTransport || value == 'Transport' =>
+        'Transport',
+      _ when value == l.categoryShopping || value == 'Shopping' => 'Shopping',
+      _ when value == l.categoryEntertainment || value == 'Entertainment' =>
+        'Entertainment',
+      _ when value == l.categoryBills || value == 'Bills' => 'Bills',
+      _ => value,
+    };
+  }
+
+  /// Localized display label for an internal category key.
+  /// Unknown keys fall back to the raw key.
+  String noteCategoryLabel(String key, LocalizationProvider loc) {
+    final l = loc.loc;
+    return switch (key) {
+      'General' => l.categoryGeneral,
+      'Finance' => l.categoryFinance,
+      'Goals' => l.categoryGoals,
+      'Food' => l.categoryFood,
+      'Transport' => l.categoryTransport,
+      'Shopping' => l.categoryShopping,
+      'Entertainment' => l.categoryEntertainment,
+      'Bills' => l.categoryBills,
+      _ => key,
+    };
+  }
+
   NoteProvider() {
     loadNotes();
   }
@@ -51,21 +93,6 @@ class NoteProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
-  }
-
-  /// ค้นหาตามคำค้นและหมวดหมู่
-  List<NoteModel> get filteredNotes {
-    return _notes.where((note) {
-      final matchesSearch =
-          _searchQuery.isEmpty ||
-          note.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          note.content.toLowerCase().contains(_searchQuery.toLowerCase());
-
-      final matchesCategory =
-          _selectedCategory == 'All' || note.category == _selectedCategory;
-
-      return matchesSearch && matchesCategory;
-    }).toList();
   }
 
   /// ค้นหาตามคำค้นและหมวดหมู่ (with localized categories)

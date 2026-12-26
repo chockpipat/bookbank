@@ -145,6 +145,16 @@ class AppLocalizations {
       'negative_amount': 'Negative amount',
       'bank_transaction_notifications': 'Bank transaction notifications',
       'notifications_from_logs': 'Record notification',
+      'notifications': 'Notifications',
+      'no_notifications': 'No notifications',
+      'no_limit': 'No limit',
+      'import_data': 'Import Data (.csv)',
+      'export_data_success': 'Data exported to {path}',
+      'export_failed': 'Export failed',
+      'confirm_delete_all_data': 'Delete all data? This cannot be undone.',
+      'data_deleted': 'All data deleted',
+      'info': 'Info',
+      'close': 'Close',
       'off': 'Off',
       'manage': 'Manage',
       'set_spending_limits': 'Set spending limits',
@@ -420,6 +430,16 @@ If you have any questions about this privacy policy, please contact the develope
       'negative_amount': 'จำนวนเงินติดลบ',
       'bank_transaction_notifications': 'การแจ้งเตือนธุรกรรมธนาคาร',
       'notifications_from_logs': 'แจ้งเตือนจากบันทึก',
+      'notifications': 'การแจ้งเตือน',
+      'no_notifications': 'ไม่มีการแจ้งเตือน',
+      'no_limit': 'ไม่จำกัด',
+      'import_data': 'นำเข้าข้อมูล (.csv)',
+      'export_data_success': 'ส่งออกข้อมูลไปที่ {path}',
+      'export_failed': 'ส่งออกไม่สำเร็จ',
+      'confirm_delete_all_data': 'ลบข้อมูลทั้งหมด? ไม่สามารถย้อนกลับได้',
+      'data_deleted': 'ลบข้อมูลทั้งหมดแล้ว',
+      'info': 'ข้อมูล',
+      'close': 'ปิด',
       'off': 'ปิด',
       'manage': 'จัดการ',
       'set_spending_limits': 'ตั้งขีดจำกัดการใช้จ่าย',
@@ -692,6 +712,16 @@ If you have any questions about this privacy policy, please contact the develope
       'negative_amount': '负数金额',
       'bank_transaction_notifications': '银行交易通知',
       'notifications_from_logs': '记录通知',
+      'notifications': '通知',
+      'no_notifications': '暂无通知',
+      'no_limit': '无限制',
+      'import_data': '导入数据 (.csv)',
+      'export_data_success': '数据已导出至 {path}',
+      'export_failed': '导出失败',
+      'confirm_delete_all_data': '删除所有数据？此操作无法撤销。',
+      'data_deleted': '已删除所有数据',
+      'info': '信息',
+      'close': '关闭',
       'off': '关闭',
       'manage': '管理',
       'set_spending_limits': '设置支出限额',
@@ -968,6 +998,17 @@ If you have any questions about this privacy policy, please contact the develope
   String get bankTransactionNotifications =>
       translate('bank_transaction_notifications');
   String get notificationsFromLogs => translate('notifications_from_logs');
+  String get notifications => translate('notifications');
+  String get noNotifications => translate('no_notifications');
+  String get noLimit => translate('no_limit');
+  String get importData => translate('import_data');
+  String exportDataSuccessAt(String path) =>
+      translate('export_data_success').replaceAll('{path}', path);
+  String get exportFailed => translate('export_failed');
+  String get confirmDeleteAllData => translate('confirm_delete_all_data');
+  String get dataDeleted => translate('data_deleted');
+  String get info => translate('info');
+  String get close => translate('close');
   String get off => translate('off');
   String get manage => translate('manage');
   String get setSpendingLimits => translate('set_spending_limits');

@@ -135,6 +135,20 @@ class _DashboardRangePickerDialogState
         start = end;
         end = tmp;
       }
+
+      // Cap the range so huge spans cannot stall the charts.
+      if (_isRange) {
+        final maxEnd = switch (_mode) {
+          DashboardPickMode.day => start.add(const Duration(days: 366)),
+          DashboardPickMode.month => DateTime(
+            start.year + 3,
+            start.month,
+            0,
+          ),
+          DashboardPickMode.year => end,
+        };
+        if (end.isAfter(maxEnd)) end = maxEnd;
+      }
     }
 
     Navigator.pop(context, DashboardPickedRange(start: start, end: end));

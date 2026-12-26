@@ -51,33 +51,25 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
     0xFF00BCD4, // Teal
   ];
 
-  // ────────── Category Helpers ──────────
+  // ────────── Category Helpers (shared with NoteProvider) ──────────
   List<String> _categories(BuildContext context) {
-    final loc = context.watch<LocalizationProvider>().loc;
-    return [loc.categoryGeneral, loc.categoryFinance, loc.categoryGoals];
+    return context
+        .read<NoteProvider>()
+        .getNoteCategories(context.read<LocalizationProvider>());
   }
 
-  // ────────── Category Helpers ──────────
   String _getCategoryKey(String localizedCategory, BuildContext context) {
-    final loc = context.read<LocalizationProvider>().loc;
-    if (localizedCategory == loc.categoryGeneral) return 'General';
-    if (localizedCategory == loc.categoryFinance) return 'Finance';
-    if (localizedCategory == loc.categoryGoals) return 'Goals';
-    if (localizedCategory == 'General' ||
-        localizedCategory == 'Finance' ||
-        localizedCategory == 'Goals') {
-      return localizedCategory;
-    }
-    return 'General'; // fallback
+    return context.read<NoteProvider>().noteCategoryKey(
+      localizedCategory,
+      context.read<LocalizationProvider>(),
+    );
   }
 
-  // ────────── Category Helpers ──────────
   String _getLocalizedCategory(String categoryKey, BuildContext context) {
-    final loc = context.read<LocalizationProvider>().loc;
-    if (categoryKey == 'General') return loc.categoryGeneral;
-    if (categoryKey == 'Finance') return loc.categoryFinance;
-    if (categoryKey == 'Goals') return loc.categoryGoals;
-    return loc.categoryGeneral; // fallback
+    return context.read<NoteProvider>().noteCategoryLabel(
+      categoryKey,
+      context.read<LocalizationProvider>(),
+    );
   }
 
   @override
@@ -120,7 +112,8 @@ class _NoteEditorDialogState extends State<NoteEditorDialog> {
         content: _contentController.text.trim(),
         category: categoryKey,
         colorValue: _selectedColorValue,
-        date: formattedDate,
+        // Keep the original creation date when editing.
+        date: widget.noteToEdit!.date,
       );
       success = await noteProvider.updateNote(updatedNote);
     } else {

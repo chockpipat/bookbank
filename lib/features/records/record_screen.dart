@@ -22,7 +22,7 @@ import 'package:tangrao/features/records/widgets/record_list.dart';
 import 'package:tangrao/features/records/widgets/filter_bottom_sheet.dart';
 import 'package:tangrao/Widgets/select_date_time.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
-import 'package:tangrao/Widgets/hasError.dart';
+import 'package:tangrao/Widgets/has_error.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -39,6 +39,7 @@ class _RecordScreenState extends State<RecordScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   final Set<int> _selectedIds = {};
+  final Set<int> _deletingIds = {};
   bool _isMultiSelectMode = false;
   DateTime? _selectedDateTime;
 
@@ -92,11 +93,21 @@ class _RecordScreenState extends State<RecordScreen> {
           item.moneyType != 'transfer') {
         return false;
       }
-      if (_filters.moneyList != null && item.moneyList != _filters.moneyList) {
-        return false;
+      // Transfers store the source wallet in moneyList and the
+      // destination wallet in moneyGroup, so match either side.
+      final isTransfer = item.moneyType == 'transfer';
+      if (_filters.moneyList != null) {
+        final matches = isTransfer
+            ? item.moneyList == _filters.moneyList ||
+                  item.moneyGroup == _filters.moneyList
+            : item.moneyList == _filters.moneyList;
+        if (!matches) return false;
       }
-      if (_filters.category != null && item.moneyGroup != _filters.category) {
-        return false;
+      // Transfers have no category; exclude them when one is selected.
+      if (_filters.category != null) {
+        if (isTransfer || item.moneyGroup != _filters.category) {
+          return false;
+        }
       }
       return true;
     }).toList();
@@ -196,9 +207,11 @@ class _RecordScreenState extends State<RecordScreen> {
 
     // Execute deletion if confirmed
     if (confirmed == true && mounted) {
+      setState(() => _deletingIds.addAll(_selectedIds));
       for (final id in _selectedIds) {
         await DatabaseHelper.instance.deleteData(id);
       }
+      _deletingIds.clear();
       _clearSelection();
       await _loadData();
     }
@@ -235,7 +248,9 @@ class _RecordScreenState extends State<RecordScreen> {
     );
 
     if (confirmed == true && mounted && item.id != null) {
+      setState(() => _deletingIds.add(item.id!));
       await DatabaseHelper.instance.deleteData(item.id!);
+      _deletingIds.remove(item.id);
       await _loadData();
     }
   }
@@ -246,6 +261,7 @@ class _RecordScreenState extends State<RecordScreen> {
       item: item,
       isMultiSelectMode: _isMultiSelectMode,
       isSelected: _selectedIds.contains(item.id ?? 0),
+      isDelete: item.id != null && _deletingIds.contains(item.id),
       showDateHeader: showDateHeader,
       onTap: () {
         if (_isMultiSelectMode) _toggleSelection(item.id ?? 0);
@@ -258,9 +274,9 @@ class _RecordScreenState extends State<RecordScreen> {
                   .push(
                     MaterialPageRoute(
                       builder: (context) => TransactionScreen(
-                        title: item.moneyType == 'income'
-                            ? 'Tang in'
-                            : 'Tang out',
+                        kind: item.moneyType == 'income'
+                            ? TransactionKind.income
+                            : TransactionKind.expense,
                         existingItem: item,
                       ),
                     ),

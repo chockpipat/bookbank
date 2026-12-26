@@ -40,7 +40,7 @@ class _DashboardSummaryState extends State<DashboardSummary> {
     final validTodayText = isBalanceVisible
         ? validTodayLimit != null
               ? '${locProvider.formatAmount(validToday)} / ${locProvider.formatAmount(validTodayLimit)}'
-              : 'No limit'
+              : loc.noLimit
         : '******';
     final change = widget.monthlyChangePercent;
     final changeText = !isBalanceVisible

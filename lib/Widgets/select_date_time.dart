@@ -93,8 +93,10 @@ class _SelectDateTimeState extends State<SelectDateTime> {
             ),
           ),
           child: CupertinoCalendar(
-            minimumDateTime: DateTime.now().subtract(const Duration(days: 365)),
-            maximumDateTime: DateTime.now().add(const Duration(days: 365)),
+            minimumDateTime: DateTime.now().subtract(
+              const Duration(days: 3650),
+            ),
+            maximumDateTime: DateTime.now().add(const Duration(days: 3650)),
             initialDateTime: _selectedDateTime ?? DateTime.now(),
             currentDateTime: DateTime.now(),
             timeLabel: loc.time,

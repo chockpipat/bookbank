@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 // ────────── Widgets ──────────
 import 'package:tangrao/features/setting/widgets/editGroup/providers/group_settings_provider.dart';
 import 'package:tangrao/features/setting/widgets/editGroup/group_avatar.dart';
-import 'package:tangrao/features/dashboard/widgets/dashboard.chart.dart';
+import 'package:tangrao/features/dashboard/widgets/dashboard_chart.dart';
 import 'package:tangrao/features/dashboard/widgets/expense_pie_chart.dart';
 import 'package:tangrao/features/dashboard/widgets/contribution_graph.dart';
 

@@ -3,8 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import 'package:tangrao/Widgets/versionInfo.dart';
-import 'package:tangrao/core/theme/app_theme.dart';
+import 'package:tangrao/Widgets/version_info.dart';
 import 'package:tangrao/core/localization/localization_provider.dart';
 
 class AboutSgreen extends StatelessWidget {
@@ -37,14 +36,10 @@ class AboutSgreen extends StatelessWidget {
             Center(
               child: Column(
                 children: [
-                  Consumer<ThemeProvider>(
-                    builder: (context, themeProvider, child) {
-                      return Image.asset(
-                        'lib/core/icons/tangrao_logo1.png',
-                        width: 35.w,
-                        height: 35.h,
-                      );
-                    },
+                  Image.asset(
+                    'lib/core/icons/tangrao_logo1.png',
+                    width: 35.w,
+                    height: 35.h,
                   ),
                   SizedBox(height: 12),
 

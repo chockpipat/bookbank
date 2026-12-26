@@ -343,15 +343,32 @@ class SlipParser {
     date ??= _detectMonthNameDate(text);
     if (date == null) return null;
 
-    final timeMatch = RegExp(
+    // Scan all candidates: the first regex hit may be a date fragment
+    // (e.g. "05.06" inside "2024.05.06"), so skip matches embedded in a
+    // longer digit/separator sequence and validate the ranges.
+    for (final timeMatch in RegExp(
       r'(\d{1,2})[:.](\d{2})(?::(\d{2}))?',
-    ).firstMatch(text);
-    if (timeMatch != null) {
+    ).allMatches(text)) {
+      final before = timeMatch.start > 0 ? text[timeMatch.start - 1] : '';
+      final after = timeMatch.end < text.length
+          ? text[timeMatch.end]
+          : '';
+      if (RegExp(r'[\d:.]').hasMatch(before) ||
+          RegExp(r'[\d:.]').hasMatch(after)) {
+        continue;
+      }
       final hour = int.tryParse(timeMatch.group(1)!) ?? 0;
       final minute = int.tryParse(timeMatch.group(2)!) ?? 0;
       final second = int.tryParse(timeMatch.group(3) ?? '0') ?? 0;
       if (hour <= 23 && minute <= 59 && second <= 59) {
-        return DateTime(date.year, date.month, date.day, hour, minute, second);
+        return DateTime(
+          date.year,
+          date.month,
+          date.day,
+          hour,
+          minute,
+          second,
+        );
       }
     }
     return DateTime(date.year, date.month, date.day);
