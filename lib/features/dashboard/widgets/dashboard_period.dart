@@ -250,22 +250,20 @@ class DashboardModeButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.watch<LocalizationProvider>().loc;
-
     return Row(
-      children: [
+      children: [ 
         DashboardModeButton(
-          label: loc.chartDay,
+          label: 'D',
           isSelected: mode == DashboardPickMode.day,
           onPressed: () => onModeChanged(DashboardPickMode.day),
         ),
         DashboardModeButton(
-          label: loc.chartMonth,
+          label: 'M',
           isSelected: mode == DashboardPickMode.month,
           onPressed: () => onModeChanged(DashboardPickMode.month),
         ),
         DashboardModeButton(
-          label: loc.chartYear,
+          label: 'Y',
           isSelected: mode == DashboardPickMode.year,
           onPressed: () => onModeChanged(DashboardPickMode.year),
         ),

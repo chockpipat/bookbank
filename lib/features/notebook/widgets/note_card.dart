@@ -49,7 +49,7 @@ class NoteCard extends StatelessWidget {
                 ? theme.colorScheme.onSurface.withValues(alpha: 0.5)
                 : note.isPinned
                 ? theme.colorScheme.onSurface.withValues(alpha: 0.5)
-                : theme.colorScheme.outlineVariant,
+                : Colors.transparent,
             width: isSelected ? 2.0 : (note.isPinned ? 1.5 : 1.0),
           ),
         ),

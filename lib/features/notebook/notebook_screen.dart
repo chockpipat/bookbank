@@ -435,9 +435,6 @@ class _NoteBookScreenState extends State<NoteBookScreen> {
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surface,
                       borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
                     ),
                     child: Text(
                       '${filteredNotes.length} ${loc.items}',

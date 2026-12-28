@@ -20,7 +20,7 @@ class UrgentItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 90.w,
+      width: 95.w,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8.r),

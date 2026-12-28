@@ -41,33 +41,35 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search field
-        TextField(
-          controller: _searchController,
-          style: TextStyle(fontSize: 12.sp),
-          decoration: InputDecoration(
-            hintText: loc.loc.search,
-            hintStyle: TextStyle(
-              fontSize: 12.sp,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-            prefixIcon: Icon(
-              Icons.search,
-              size: 18.sp,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-            isDense: true,
-            filled: true,
-            fillColor: theme.colorScheme.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide.none,
+        // ────────── Search field ──────────
+        SizedBox(
+          height: 50.h,
+          child: TextField(
+            controller: _searchController,
+            style: TextStyle(fontSize: 12.sp),
+            decoration: InputDecoration(
+              hintText: loc.loc.search,
+              hintStyle: TextStyle(
+                fontSize: 12.sp,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                size: 18.sp,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+              filled: true,
+              fillColor: theme.colorScheme.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(50.r),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
         ),
         SizedBox(height: 8.h),
 
-        // Category Chips
+        // ────────── Category Chips ──────────
         SizedBox(
           height: 34.h,
           child: ListView.separated(
@@ -92,7 +94,6 @@ class _NoteSearchBarState extends State<NoteSearchBar> {
                         ? theme.colorScheme.primary
                         : theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(50.r),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Center(
                     child: Text(

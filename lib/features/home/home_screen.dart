@@ -741,7 +741,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             else
                               SizedBox(
                                 width: double.infinity,
-                                height: 100.h,
+                                height: 120.h,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   separatorBuilder: (context, index) {
